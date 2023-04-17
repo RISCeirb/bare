@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-04-17 04:32:17 pm
+ * Last Modified: 2023-04-17 07:01:30 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -38,14 +38,20 @@ void main() {
   gpio_rst_bit(GPIOA, 0);
 
   GPIOA->ENO &= ~(1<<4);
+  uint8_t btn_on = 0;
   while(1) {    
-    if ((GPIOA->REG & (1<<4)) != 0) {
+    if ((btn_on == 0) & ((GPIOA->REG & (1<<4)) != 0)) {
+      btn_on = 1;
       gpio_set_bit(GPIOA, 0);
       gpio_rst_bit(GPIOA, 1);
-    } else {
+      uart_send_array(UART0, "Button ON.\n", 11);      
+    } else if ((btn_on != 0) & ((GPIOA->REG & (1<<4)) == 0)) {
+      btn_on = 0;
       gpio_rst_bit(GPIOA, 0);
       gpio_set_bit(GPIOA, 1);
+      uart_send_array(UART0, "Button OFF.\n", 12);
     }    
+    while(!uart_status_idle(UART0));
   }
 
   //wait_cycle(5000);
