@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-04-17 03:51:39 pm
+ * Last Modified: 2023-04-17 04:32:17 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -27,6 +27,13 @@ void main() {
 
   uart_send_array(UART0, "\nStart bare-metal software ...\n", 31);
   uart_send_array(UART0, "[OK] Initialization.\n", 21);
+
+  char sconv[30];
+  uint8_t ssize;
+
+  ssize = sprintf(sconv, "[OK] Value: %u\n", 18);
+  uart_send_array(UART0, sconv, ssize);
+
   while(!uart_status_idle(UART0));
   gpio_rst_bit(GPIOA, 0);
 
