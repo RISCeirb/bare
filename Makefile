@@ -16,9 +16,9 @@ INCLUDE += -I${LIB_HERD_PATH}/src/pltf/
 INCLUDE += -I${LIB_HERD_PATH}/src/sys/
 ELF2HEX = ../../tools/elf2hex.py
 BOOT_SECTIONS = --only-section .boot* --only-section .rodata* 
-BOOT_OFFSET		= 0x00000000
+BOOT_OFFSET		= 0x04000000
 IROM_SECTIONS 	= --only-section .text* --only-section .data*
-IROM_OFFSET		= 0x04000000
+IROM_OFFSET		= 0x08000000
 
 export PRJ_DIR TOOLCHAIN CC AR CFLAGS
 

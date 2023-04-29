@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:52:02 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-04-29 09:01:12 am
+ * Last Modified: 2023-04-29 09:29:04 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -15,13 +15,13 @@
 
 MEMORY
 {
-  BOOT     (rx)  : ORIGIN = 0x00000000, LENGTH = 0x00040000
-  iROM     (rx)  : ORIGIN = 0x04000000, LENGTH = 0x00040000
-  iRAM     (rwx) : ORIGIN = 0x08000000, LENGTH = 0x00040000
+  BOOT     (rx)  : ORIGIN = 0x04000000, LENGTH = 0x00040000
+  iROM     (rx)  : ORIGIN = 0x08000000, LENGTH = 0x00040000
+  iRAM     (rwx) : ORIGIN = 0x0c000000, LENGTH = 0x00040000
 }
 
-STACK_SIZE  = 0x3000;
-BOOT_PC     = 0x1000;
+STACK_SIZE  = 0x00003000;
+BOOT_PC     = 0x00001000;
 
 /* Section Definitions */
 SECTIONS
