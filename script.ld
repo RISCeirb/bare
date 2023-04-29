@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:52:02 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-03-31 03:57:45 pm
+ * Last Modified: 2023-04-29 09:01:12 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -16,8 +16,8 @@
 MEMORY
 {
   BOOT     (rx)  : ORIGIN = 0x00000000, LENGTH = 0x00040000
-  ROM      (rx)  : ORIGIN = 0x04000000, LENGTH = 0x00040000
-  RAM      (rwx) : ORIGIN = 0x08000000, LENGTH = 0x00040000
+  iROM     (rx)  : ORIGIN = 0x04000000, LENGTH = 0x00040000
+  iRAM     (rwx) : ORIGIN = 0x08000000, LENGTH = 0x00040000
 }
 
 STACK_SIZE  = 0x3000;
@@ -49,7 +49,7 @@ SECTIONS
     _etext = . ;
     _idata = . ;
     . = ALIGN(16);    /* PADDING END SECTION */
-  } > ROM
+  } > iROM
 
   /* Initialized data */
   .data : AT ( ADDR (.text) + SIZEOF (.text) )
@@ -61,7 +61,7 @@ SECTIONS
     _edata = . ;
     . = ALIGN(8);
     . = ALIGN(16);    /* PADDING END SECTION */
-  } > RAM
+  } > iRAM
 
   /* Unitialized data */
   .bss (NOLOAD) :
@@ -73,7 +73,7 @@ SECTIONS
     *(COMMON);
     _ebss = . ;
     . = ALIGN(8);
-  } > RAM
+  } > iRAM
 
   /* Stack */
   .stack (NOLOAD):
@@ -82,5 +82,5 @@ SECTIONS
     . = . + STACK_SIZE;
     . = ALIGN(8);
     _stack = . ;
-  } > RAM
+  } > iRAM
 }

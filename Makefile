@@ -17,8 +17,8 @@ INCLUDE += -I${LIB_HERD_PATH}/src/sys/
 ELF2HEX = ../../tools/elf2hex.py
 BOOT_SECTIONS = --only-section .boot* --only-section .rodata* 
 BOOT_OFFSET		= 0x00000000
-ROM_SECTIONS 	= --only-section .text* --only-section .data*
-ROM_OFFSET		= 0x04000000
+IROM_SECTIONS 	= --only-section .text* --only-section .data*
+IROM_OFFSET		= 0x04000000
 
 export PRJ_DIR TOOLCHAIN CC AR CFLAGS
 
@@ -49,13 +49,13 @@ hex-boot: list
 	python3 ${ELF2HEX} --input elf/${NAME}.boot.elf --output hex/${NAME}.boot32.hex --offset ${BOOT_OFFSET} --wide 32 --word 4
 	python3 ${ELF2HEX} --input elf/${NAME}.boot.elf --output hex/${NAME}.boot64.hex --offset ${BOOT_OFFSET} --wide 32 --word 8
 
-hex-rom: list
-	${TOOLCHAIN}-objcopy ${ROM_SECTIONS} ${PRJ_DIR}/elf/${NAME}.elf ${PRJ_DIR}/elf/${NAME}.rom.elf
-	python3 ${ELF2HEX} --input elf/${NAME}.rom.elf --output hex/${NAME}.rom8.hex --offset ${ROM_OFFSET} --wide 16 --word 1
-	python3 ${ELF2HEX} --input elf/${NAME}.rom.elf --output hex/${NAME}.rom32.hex --offset ${ROM_OFFSET} --wide 32 --word 4
-	python3 ${ELF2HEX} --input elf/${NAME}.rom.elf --output hex/${NAME}.rom64.hex --offset ${ROM_OFFSET} --wide 32 --word 8
+hex-irom: list
+	${TOOLCHAIN}-objcopy ${IROM_SECTIONS} ${PRJ_DIR}/elf/${NAME}.elf ${PRJ_DIR}/elf/${NAME}.irom.elf
+	python3 ${ELF2HEX} --input elf/${NAME}.irom.elf --output hex/${NAME}.irom8.hex --offset ${IROM_OFFSET} --wide 16 --word 1
+	python3 ${ELF2HEX} --input elf/${NAME}.irom.elf --output hex/${NAME}.irom32.hex --offset ${IROM_OFFSET} --wide 32 --word 4
+	python3 ${ELF2HEX} --input elf/${NAME}.irom.elf --output hex/${NAME}.irom64.hex --offset ${IROM_OFFSET} --wide 32 --word 8
 
-hex: hex-boot hex-rom
+hex: hex-boot hex-irom
 
 clean:
 	make -C ${LIB_HERD_PATH} clean
