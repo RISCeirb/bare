@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-04-23 03:58:40 pm
+ * Last Modified: 2023-05-01 08:32:16 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -17,6 +17,9 @@
 
 
 uint32_t aaa = 0xaabbccdd;
+
+uint32_t dma_a[8];
+uint32_t dma_b[8];
 
 void main() {  
   SCRATCH->REG[0] = CPU_FREQ;
@@ -37,7 +40,27 @@ void main() {
   while(!uart_status_idle(UART0));
   gpio_rst_bit(GPIOA, 0);
 
-  GPIOA->ENO &= ~(1<<4);
+  uint32_t dma_init[2];
+  dma_init[0] = 1;
+  dma_init[1] = 0;
+
+  // DMA example 0 
+  dma_addr((uintptr_t) dma_a, (uintptr_t) dma_b, 8 * 4);
+  dma_data(dma_init, 1);
+  dma_config(DMA_START_ON, DMA_RW_W, DMA_SIZE_64, DMA_MMODE_DATA, DMA_SMODE_MB4S);
+
+  // DMA example 1 
+  dma_addr((uintptr_t) dma_b, (uintptr_t) dma_a, 8 * 4);
+  dma_data(dma_init, 1);
+  dma_config(DMA_START_ON, DMA_RW_W, DMA_SIZE_32, DMA_MMODE_DATA, DMA_SMODE_MB4S);
+
+  // DMA example 2 
+  dma_addr((uintptr_t) dma_b, (uintptr_t) &dma_a[0], 5 * 4);
+  dma_data(dma_init, 1);
+  dma_config(DMA_START_ON, DMA_RW_W, DMA_SIZE_64, DMA_MMODE_DATA, DMA_SMODE_MB4S);
+
+  // Button/LED example for FPGA
+/*  GPIOA->ENO &= ~(1<<4);
   uint8_t btn_on = 0;
   while(1) {    
     if ((btn_on == 0) & ((GPIOA->REG & (1<<4)) != 0)) {
@@ -52,7 +75,7 @@ void main() {
       uart_send_array(UART0, "Button OFF.\n", 12);
     }    
     while(!uart_status_idle(UART0));
-  }
+  }*/
 
   //wait_cycle(5000);
 }
