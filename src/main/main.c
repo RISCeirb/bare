@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-05-31 09:03:05 am
+ * Last Modified: 2023-05-31 05:50:36 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -63,18 +63,25 @@ void main() {
 
   // Flash read
   uint8_t flash_rdata[32];
+  char flash_sconv[12];
+
   flash_init(SPI0);
   flash_read(SPI0, 0x00300000, flash_rdata, 32);
-
-  char sconv_flash[12];
   
   uart_send_array(UART0, "Data on:\n", 9);
   for (int i = 0; i < 32; i = i + 1) {
-    sprintf(sconv_flash, "%02X ", flash_rdata[i]);
-    uart_send_array(UART0, sconv_flash, 3);
+    sprintf(flash_sconv, "%02X ", flash_rdata[i]);
+    uart_send_array(UART0, flash_sconv, 3);
   }  
-  uart_send_array(UART0, "\nData off\n", 10);
+  uart_send_array(UART0, "\nData off.\n", 11);
   SCRATCH->REG[2] = (flash_rdata[3] << 24) | (flash_rdata[32] << 16) | (flash_rdata[1] << 8) | flash_rdata[0];
+
+  flash_rdid(SPI0, flash_rdata);
+  for (int i = 0; i < 3; i = i + 1) {
+    sprintf(flash_sconv, "%02X ", flash_rdata[i]);
+    uart_send_array(UART0, flash_sconv, 3);
+  }  
+  uart_send_array(UART0, "\nData off.\n", 11);
 
   // Button/LED example for FPGA
   GPIOA->ENO &= ~(1<<4);
