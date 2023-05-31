@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-04-15 07:39:03 pm
+ * Last Modified: 2023-05-30 04:23:23 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -19,6 +19,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include "lib-herd.h"
+#include "flash_mx25l3233f.h"
 
 
 // ******************************

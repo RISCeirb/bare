@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:52:02 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-04-29 09:29:04 am
+ * Last Modified: 2023-05-10 08:26:38 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -36,7 +36,7 @@ SECTIONS
     . = BOOT_PC;
     KEEP(*start.o(.text*));
     *init.o(.text*);
-    . = ALIGN(16);    /* PADDING END SECTION */
+    . = ALIGN(32);    /* PADDING END SECTION */
   } > BOOT
 
   /* Code and constants */
@@ -48,31 +48,30 @@ SECTIONS
     *(.text*);
     _etext = . ;
     _idata = . ;
-    . = ALIGN(16);    /* PADDING END SECTION */
+    . = ALIGN(32);    /* PADDING END SECTION */
   } > iROM
 
   /* Initialized data */
   .data : AT ( ADDR (.text) + SIZEOF (.text) )
   {
-    . = ALIGN(8);
+    . = ALIGN(32);
     _sdata = . ;
     *(.data*);
     *(.sdata*);
+    . = ALIGN(32);    /* PADDING END SECTION */
     _edata = . ;
-    . = ALIGN(8);
-    . = ALIGN(16);    /* PADDING END SECTION */
   } > iRAM
 
   /* Unitialized data */
   .bss (NOLOAD) :
   {
-    . = ALIGN(8);
+    . = ALIGN(32);
     _sbss = . ;
     *(.bss*);
     *(.sbss*);
     *(COMMON);
+    . = ALIGN(32);
     _ebss = . ;
-    . = ALIGN(8);
   } > iRAM
 
   /* Stack */

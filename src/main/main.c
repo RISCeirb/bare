@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-05-27 11:43:51 pm
+ * Last Modified: 2023-05-30 05:42:36 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -22,6 +22,8 @@ uint32_t dma_a[8];
 uint32_t dma_b[8];
 
 void main() {  
+  gpio_set_bit(GPIOA, 0);
+  gpio_set_bit(GPIOA, 1);
   SCRATCH->REG[0] = CPU_FREQ;
   SCRATCH->REG[1] = UART_BAUD_230400;
 
@@ -59,9 +61,24 @@ void main() {
 //  dma_data(dma_init, 1);
 //  dma_config(DMA_START_ON, DMA_RW_W, DMA_SIZE_64, DMA_MMODE_DATA, DMA_SMODE_MB4S);
 
+  // Flash read
+  uint8_t flash_rdata[8];
+  flash_init(SPI0);
+  flash_read(SPI0, 0x00300000, flash_rdata, 8);
+
+  char sconv_flash[12];
+
+  sprintf(sconv_flash, "%02X %02X %02X %02X\n", flash_rdata[0], flash_rdata[1], flash_rdata[2], flash_rdata[3]);
+  uart_send_array(UART0, "Data on:\n", 9);
+  uart_send_array(UART0, sconv_flash, 12);
+  uart_send_array(UART0, "Data off\n", 9);
+  SCRATCH->REG[2] = (flash_rdata[3] << 24) | (flash_rdata[32] << 16) | (flash_rdata[1] << 8) | flash_rdata[0];
+
   // Button/LED example for FPGA
   GPIOA->ENO &= ~(1<<4);
   uint8_t btn_on = 0;
+  gpio_set_bit(GPIOA, 0);
+  gpio_set_bit(GPIOA, 1);
   while(1) {    
     if ((btn_on == 0) & ((GPIOA->REG & (1<<4)) != 0)) {
       btn_on = 1;

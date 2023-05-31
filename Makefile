@@ -14,6 +14,7 @@ LIB_HERD_PATH = ../lib-herd
 INCLUDE = -I${LIB_HERD_PATH}/src/
 INCLUDE += -I${LIB_HERD_PATH}/src/pltf/
 INCLUDE += -I${LIB_HERD_PATH}/src/sys/
+INCLUDE += -I${LIB_HERD_PATH}/src/driver/
 ELF2HEX = ../../tools/elf2hex.py
 BOOT_SECTIONS = --only-section .boot* --only-section .rodata* 
 BOOT_OFFSET		= 0x04000000
