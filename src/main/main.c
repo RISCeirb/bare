@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-05-31 05:50:36 pm
+ * Last Modified: 2023-06-01 07:21:58 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -66,7 +66,7 @@ void main() {
   char flash_sconv[12];
 
   flash_init(SPI0);
-  flash_read(SPI0, 0x00300000, flash_rdata, 32);
+  flash_read1(SPI0, 0x00300000, flash_rdata, 32);
   
   uart_send_array(UART0, "Data on:\n", 9);
   for (int i = 0; i < 32; i = i + 1) {
