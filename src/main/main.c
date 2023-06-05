@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-06-01 07:21:58 am
+ * Last Modified: 2023-06-04 10:18:06 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -60,6 +60,28 @@ void main() {
 //  dma_addr((uintptr_t) dma_b, (uintptr_t) &dma_a[0], 5 * 4);
 //  dma_data(dma_init, 1);
 //  dma_config(DMA_START_ON, DMA_RW_W, DMA_SIZE_64, DMA_MMODE_DATA, DMA_SMODE_MB4S);
+
+  // AXI4
+  volatile uint32_t* p_axi4 = (uint32_t*) 0x80000000;
+  uint32_t axi4_rdata[4];
+  char axi4_sconv[12];
+
+  *p_axi4 = 0xab121810;
+
+  SCRATCH->REG[3] = *p_axi4;
+  SCRATCH->REG[4] = *p_axi4;
+
+  axi4_rdata[0] = *p_axi4;
+  axi4_rdata[1] = *(p_axi4 + 1);
+  axi4_rdata[2] = *(p_axi4 + 2);
+  axi4_rdata[3] = *(p_axi4 + 3);
+
+  uart_send_array(UART0, "AXI4 on:\n", 9);
+  for (int i = 0; i < 16; i = i + 1) {
+    sprintf(axi4_sconv, "%02X ", *(((uint8_t *) axi4_rdata) + i));
+    uart_send_array(UART0, axi4_sconv, 3);
+  }  
+  uart_send_array(UART0, "\nAXI4 off.\n", 11);
 
   // Flash read
   uint8_t flash_rdata[32];
