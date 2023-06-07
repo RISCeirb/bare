@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-06-04 10:18:06 am
+ * Last Modified: 2023-06-06 05:47:58 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -62,6 +62,7 @@ void main() {
 //  dma_config(DMA_START_ON, DMA_RW_W, DMA_SIZE_64, DMA_MMODE_DATA, DMA_SMODE_MB4S);
 
   // AXI4
+  uart_send_array(UART0, "Start AXI4.\n", 12);
   volatile uint32_t* p_axi4 = (uint32_t*) 0x80000000;
   uint32_t axi4_rdata[4];
   char axi4_sconv[12];
