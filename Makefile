@@ -28,7 +28,7 @@ build-dir:
 	mkdir -p ${PRJ_DIR}/lib
 	mkdir -p ${PRJ_DIR}/elf
 	mkdir -p ${PRJ_DIR}/hex
-	mkdir -p ${PRJ_DIR}/list
+	mkdir -p ${PRJ_DIR}/lst
 
 libs: build-dir
 	make -C ${LIB_HERD_PATH} all
@@ -41,16 +41,16 @@ elf: libs
 #	${LD} -static -T script.ld obj/*.o lib/*.a -o ${PRJ_DIR}/elf/${NAME}.elf
 	${CC} $(CFLAGS) ${INCLUDE} -T script.ld obj/*.o lib/*.a -o ${PRJ_DIR}/elf/${NAME}.elf
 
-list: elf
-	${TOOLCHAIN}-objdump -D ${PRJ_DIR}/elf/${NAME}.elf -M numeric > ${PRJ_DIR}/list/${NAME}.list
+lst: elf
+	${TOOLCHAIN}-objdump -D ${PRJ_DIR}/elf/${NAME}.elf -M numeric > ${PRJ_DIR}/lst/${NAME}.lst
 
-hex-boot: list
+hex-boot: lst
 	${TOOLCHAIN}-objcopy ${BOOT_SECTIONS} ${PRJ_DIR}/elf/${NAME}.elf ${PRJ_DIR}/elf/${NAME}.boot.elf
 	python3 ${ELF2HEX} --input elf/${NAME}.boot.elf --output hex/${NAME}.boot8.hex --offset ${BOOT_OFFSET} --wide 16 --word 1
 	python3 ${ELF2HEX} --input elf/${NAME}.boot.elf --output hex/${NAME}.boot32.hex --offset ${BOOT_OFFSET} --wide 32 --word 4
 	python3 ${ELF2HEX} --input elf/${NAME}.boot.elf --output hex/${NAME}.boot64.hex --offset ${BOOT_OFFSET} --wide 32 --word 8
 
-hex-irom: list
+hex-irom: lst
 	${TOOLCHAIN}-objcopy ${IROM_SECTIONS} ${PRJ_DIR}/elf/${NAME}.elf ${PRJ_DIR}/elf/${NAME}.irom.elf
 	python3 ${ELF2HEX} --input elf/${NAME}.irom.elf --output hex/${NAME}.irom8.hex --offset ${IROM_OFFSET} --wide 16 --word 1
 	python3 ${ELF2HEX} --input elf/${NAME}.irom.elf --output hex/${NAME}.irom32.hex --offset ${IROM_OFFSET} --wide 32 --word 4
@@ -63,5 +63,5 @@ clean:
 	rm -rf obj/
 	rm -rf lib/
 	rm -rf elf/
-	rm -rf list/
+	rm -rf lst/
 	rm -rf hex/

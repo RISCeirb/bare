@@ -2,10 +2,10 @@
 *.o
 *.elf
 *.hex
-*.list
+*.lst
 
 lib/
 obj/
 elf/
 hex/
-list/
+lst/
