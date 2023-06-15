@@ -2,26 +2,24 @@ PRJ_DIR = `pwd`
 NAME = bare
 XLEN = 32
 TOOLCHAIN = riscv32-unknown-elf
-CONFIG = P32CHAU1V000
-IS_SIM = 1
+DES_CFG = P32CHAU1V000
+BOARD_CFG = SIM
 CC = ${TOOLCHAIN}-gcc
 AR = ${TOOLCHAIN}-ar
 LD = ${TOOLCHAIN}-ld
 CFLAGS = -O1 -nostartfiles -fstrict-volatile-bitfields -march=rv${XLEN}i
 CFLAGS += -Woverflow 
-CFLAGS += -DXLEN=${XLEN} -DCONFIG_${CONFIG} -DIS_SIM=${IS_SIM}
+CFLAGS += -DXLEN=${XLEN} -DCONFIG_${DES_CFG} -DBOARD_${BOARD_CFG}
 LIB_HERD_PATH = ../lib-herd
 INCLUDE = -I${LIB_HERD_PATH}/src/
-INCLUDE += -I${LIB_HERD_PATH}/src/pltf/
+INCLUDE += -I${LIB_HERD_PATH}/src/des/
 INCLUDE += -I${LIB_HERD_PATH}/src/sys/
 INCLUDE += -I${LIB_HERD_PATH}/src/driver/
 ELF2HEX = ../../tools/elf2hex.py
-BOOT_SECTIONS = --only-section .boot* --only-section .rodata* 
-BOOT_OFFSET		= 0x04000000
-IROM_SECTIONS 	= --only-section .text* --only-section .data*
-IROM_OFFSET		= 0x08000000
 
-export PRJ_DIR TOOLCHAIN CC AR CFLAGS
+export PRJ_DIR TOOLCHAIN CC AR CFLAGS NAME ELF2HEX
+
+include ${LIB_HERD_PATH}/board/${BOARD_CFG}.mk
 
 build-dir:
 	mkdir -p ${PRJ_DIR}/obj
@@ -39,24 +37,10 @@ elf: libs
 	${CC} $(CFLAGS) ${INCLUDE} -c src/main/init.c -o obj/init.o
 	${CC} $(CFLAGS) ${INCLUDE} -c src/main/main.c -o obj/main.o
 #	${LD} -static -T script.ld obj/*.o lib/*.a -o ${PRJ_DIR}/elf/${NAME}.elf
-	${CC} $(CFLAGS) ${INCLUDE} -T script.ld obj/*.o lib/*.a -o ${PRJ_DIR}/elf/${NAME}.elf
+	${CC} $(CFLAGS) ${INCLUDE} -T ${LIB_HERD_PATH}/board/${BOARD_CFG}.ld obj/*.o lib/*.a -o ${PRJ_DIR}/elf/${NAME}.elf
 
 lst: elf
 	${TOOLCHAIN}-objdump -D ${PRJ_DIR}/elf/${NAME}.elf -M numeric > ${PRJ_DIR}/lst/${NAME}.lst
-
-hex-boot: lst
-	${TOOLCHAIN}-objcopy ${BOOT_SECTIONS} ${PRJ_DIR}/elf/${NAME}.elf ${PRJ_DIR}/elf/${NAME}.boot.elf
-	python3 ${ELF2HEX} --input elf/${NAME}.boot.elf --output hex/${NAME}.boot8.hex --offset ${BOOT_OFFSET} --wide 16 --word 1
-	python3 ${ELF2HEX} --input elf/${NAME}.boot.elf --output hex/${NAME}.boot32.hex --offset ${BOOT_OFFSET} --wide 32 --word 4
-	python3 ${ELF2HEX} --input elf/${NAME}.boot.elf --output hex/${NAME}.boot64.hex --offset ${BOOT_OFFSET} --wide 32 --word 8
-
-hex-irom: lst
-	${TOOLCHAIN}-objcopy ${IROM_SECTIONS} ${PRJ_DIR}/elf/${NAME}.elf ${PRJ_DIR}/elf/${NAME}.irom.elf
-	python3 ${ELF2HEX} --input elf/${NAME}.irom.elf --output hex/${NAME}.irom8.hex --offset ${IROM_OFFSET} --wide 16 --word 1
-	python3 ${ELF2HEX} --input elf/${NAME}.irom.elf --output hex/${NAME}.irom32.hex --offset ${IROM_OFFSET} --wide 32 --word 4
-	python3 ${ELF2HEX} --input elf/${NAME}.irom.elf --output hex/${NAME}.irom64.hex --offset ${IROM_OFFSET} --wide 32 --word 8
-
-hex: hex-boot hex-irom
 
 clean:
 	make -C ${LIB_HERD_PATH} clean
