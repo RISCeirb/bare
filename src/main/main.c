@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-06-15 04:36:14 pm
+ * Last Modified: 2023-06-27 01:26:35 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -150,8 +150,6 @@ void main() {
   }
 
   uart_send_array(UART0, "End FLASH dump.\n", 17);
-
-
 
   // AXI4
 //  uart_send_array(UART0, "Start AXI4.\n", 12);
