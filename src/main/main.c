@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-06-27 01:26:35 pm
+ * Last Modified: 2023-07-05 05:46:55 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -20,6 +20,12 @@ uint32_t aaa = 0xaabbccdd;
 
 uint32_t dma_a[8];
 uint32_t dma_b[8];
+
+
+uint8_t eth_frame[6] = {
+  0x08, 0x00,
+  0x61, 0x62, 0x63, 0x64
+};
 
 void main() {  
   gpio_set_bit(GPIOA, 0);
@@ -105,51 +111,51 @@ void main() {
   uart_send_array(UART0, "\nSRAM32 off.\n", 13);
 
   // ASRAM dump
-  uart_send_array(UART0, "Start ASRAM dump.\n", 18);
-  uint8_t* p_dump = (uint8_t*) 0x80000000;
-  uint32_t v_size = 0x00000800;
-
-  *((uint32_t*) 0x80000700) = 0x12345678;
-  *((uint16_t*) 0x80000600) = 0x0000;
-  *((uint8_t*) 0x80000680) = 0x00;
-  *((uint8_t*) 0x80000684) = 0x00;
-
-  for (uint32_t i = 0; i < v_size; i = i + 1) {
-    if ((i % 32) == 0) {
-      uart_send_array(UART0, "\n", 1);
-    }
-
-    uint8_t tmp8[3];
-
-    sprintf(tmp8, "%02X ", *((p_dump + i)));
-    uart_send_array(UART0, tmp8, 3);    
-  }
-
-  uart_send_array(UART0, "\nEnd ASRAM dump.\n", 17);
+//  uart_send_array(UART0, "Start ASRAM dump.\n", 18);
+//  uint8_t* p_dump = (uint8_t*) 0x80000000;
+//  uint32_t v_size = 0x00000800;
+//
+//  *((uint32_t*) 0x80000700) = 0x12345678;
+//  *((uint16_t*) 0x80000600) = 0x0000;
+//  *((uint8_t*) 0x80000680) = 0x00;
+//  *((uint8_t*) 0x80000684) = 0x00;
+//
+//  for (uint32_t i = 0; i < v_size; i = i + 1) {
+//    if ((i % 32) == 0) {
+//      uart_send_array(UART0, "\n", 1);
+//    }
+//
+//    uint8_t tmp8[3];
+//
+//    sprintf(tmp8, "%02X ", *((p_dump + i)));
+//    uart_send_array(UART0, tmp8, 3);    
+//  }
+//
+//  uart_send_array(UART0, "\nEnd ASRAM dump.\n", 17);
 
 
   // FLASH dump
-  uart_send_array(UART0, "Start FLASH dump.\n", 18);
-  uint32_t v_flash = 0x00300000;
-  uint8_t p_fval[32];
-  uint32_t v_fsize = 0x00000800;
-
-  flash_init(SPI0);
-
-  uart_send_array(UART0, "\n", 1);
-  for (uint32_t i = 0; i < v_fsize; i = i + 32) {
-    flash_read1(SPI0, (v_flash + i), p_fval, 32);
-
-    for (uint32_t b = 0; b < 32; b = b + 1) {
-      uint8_t tmp8[3];
-      sprintf(tmp8, "%02X ", *((p_fval + b)));
-      uart_send_array(UART0, tmp8, 3);
-    }
-
-    uart_send_array(UART0, "\n", 1);  
-  }
-
-  uart_send_array(UART0, "End FLASH dump.\n", 17);
+//  uart_send_array(UART0, "Start FLASH dump.\n", 18);
+//  uint32_t v_flash = 0x00300000;
+//  uint8_t p_fval[32];
+//  uint32_t v_fsize = 0x00000800;
+//
+//  flash_init(SPI0);
+//
+//  uart_send_array(UART0, "\n", 1);
+//  for (uint32_t i = 0; i < v_fsize; i = i + 32) {
+//    flash_read1(SPI0, (v_flash + i), p_fval, 32);
+//
+//    for (uint32_t b = 0; b < 32; b = b + 1) {
+//      uint8_t tmp8[3];
+//      sprintf(tmp8, "%02X ", *((p_fval + b)));
+//      uart_send_array(UART0, tmp8, 3);
+//    }
+//
+//    uart_send_array(UART0, "\n", 1);  
+//  }
+//
+//  uart_send_array(UART0, "End FLASH dump.\n", 17);
 
   // AXI4
 //  uart_send_array(UART0, "Start AXI4.\n", 12);
@@ -195,6 +201,13 @@ void main() {
 //    uart_send_array(UART0, flash_sconv, 3);
 //  }  
 //  uart_send_array(UART0, "\nData off.\n", 11);
+
+
+  // Ethernet MAC
+  uart_send_array(UART0, "ETH on:\n", 8);
+  eth_mac_init(ETH_MAC0, 0x000000183e0230d0);
+  eth_mac_tx_frame(ETH_MAC0, 1, 0x0000f1ffffffffff, eth_frame, 6);
+  uart_send_array(UART0, "ETH off:\n", 9);
 
   // Button/LED example for FPGA
   GPIOA->ENO &= ~(1<<4);
