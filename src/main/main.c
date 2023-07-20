@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-07-05 05:46:55 pm
+ * Last Modified: 2023-07-20 01:36:46 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -17,14 +17,16 @@
 
 
 uint32_t aaa = 0xaabbccdd;
+uint8_t tststr[11] = "OUAIRIDIOT\n";
 
 uint32_t dma_a[8];
 uint32_t dma_b[8];
 
 
-uint8_t eth_frame[6] = {
-  0x08, 0x00,
-  0x61, 0x62, 0x63, 0x64
+uint8_t eth_frame[23] = {
+//  0x08, 0x00,
+  0x00, 0x15,
+  'O', 'U', 'A', 'I', 'R', 'I', 'D', 'I', 'O', 'T', ' ', 'A', 'U', ' ', 'B', 'O', 'U', 'L', 'O', 'T', '!'
 };
 
 void main() {  
@@ -35,7 +37,7 @@ void main() {
 
   gpio_set_bit(GPIOA, 0);
   uart_config(UART0, 1, 1, 1, 1, 0, UART_BAUD_230400);
-
+  
   uart_send_array(UART0, "\nStart bare-metal software ...\n", 31);
   uart_send_array(UART0, "[OK] Initialization.\n", 21);
 
@@ -67,48 +69,48 @@ void main() {
 //  dma_data(dma_init, 1);
 //  dma_config(DMA_START_ON, DMA_RW_W, DMA_SIZE_64, DMA_MMODE_DATA, DMA_SMODE_MB4S);
 
-  // SRAM 8 bits
-  uart_send_array(UART0, "Start SRAM8.\n", 13);
-  volatile uint8_t* p_sram8 = (uint8_t*) 0x80000000;
-  uint8_t sram8_rdata[4];
-  char sram8_sconv[12];
-
-  *p_sram8 = 0x43;
-
-  sram8_rdata[0] = *p_sram8;
-  sram8_rdata[1] = *(p_sram8 + 1);
-  sram8_rdata[2] = *(p_sram8 + 2);
-  sram8_rdata[3] = *(p_sram8 + 3);
-
-  uart_send_array(UART0, "SRAM8 on:\n", 10);
-  for (int i = 0; i < 4; i = i + 1) {
-    sprintf(sram8_sconv, "%02X ", *((sram8_rdata + i)));
-    uart_send_array(UART0, sram8_sconv, 3);
-  }  
-  uart_send_array(UART0, "\nSRAM8 off.\n", 12);
-
-  // SRAM 32 bits
-  uart_send_array(UART0, "Start SRAM32.\n", 14);
-  volatile uint32_t* p_sram32 = (uint32_t*) 0x80000000;
-  uint32_t sram32_rdata[4];
-  char sram32_sconv[12];
-
-  *p_sram32 = 0xab121810;
-
-  SCRATCH->REG[3] = *p_sram32;
-  SCRATCH->REG[4] = *p_sram32;
-
-  sram32_rdata[0] = *p_sram32;
-  sram32_rdata[1] = *(p_sram32 + 1);
-  sram32_rdata[2] = *(p_sram32 + 2);
-  sram32_rdata[3] = *(p_sram32 + 3);
-
-  uart_send_array(UART0, "SRAM32 on:\n", 11);
-  for (int i = 0; i < 16; i = i + 1) {
-    sprintf(sram32_sconv, "%02X ", *(((uint8_t *) sram32_rdata) + i));
-    uart_send_array(UART0, sram32_sconv, 3);
-  }  
-  uart_send_array(UART0, "\nSRAM32 off.\n", 13);
+//  // SRAM 8 bits
+//  uart_send_array(UART0, "Start SRAM8.\n", 13);
+//  volatile uint8_t* p_sram8 = (uint8_t*) 0x80000000;
+//  uint8_t sram8_rdata[4];
+//  char sram8_sconv[12];
+//
+//  *p_sram8 = 0x43;
+//
+//  sram8_rdata[0] = *p_sram8;
+//  sram8_rdata[1] = *(p_sram8 + 1);
+//  sram8_rdata[2] = *(p_sram8 + 2);
+//  sram8_rdata[3] = *(p_sram8 + 3);
+//
+//  uart_send_array(UART0, "SRAM8 on:\n", 10);
+//  for (int i = 0; i < 4; i = i + 1) {
+//    sprintf(sram8_sconv, "%02X ", *((sram8_rdata + i)));
+//    uart_send_array(UART0, sram8_sconv, 3);
+//  }  
+//  uart_send_array(UART0, "\nSRAM8 off.\n", 12);
+//
+//  // SRAM 32 bits
+//  uart_send_array(UART0, "Start SRAM32.\n", 14);
+//  volatile uint32_t* p_sram32 = (uint32_t*) 0x80000000;
+//  uint32_t sram32_rdata[4];
+//  char sram32_sconv[12];
+//
+//  *p_sram32 = 0xab121810;
+//
+//  SCRATCH->REG[3] = *p_sram32;
+//  SCRATCH->REG[4] = *p_sram32;
+//
+//  sram32_rdata[0] = *p_sram32;
+//  sram32_rdata[1] = *(p_sram32 + 1);
+//  sram32_rdata[2] = *(p_sram32 + 2);
+//  sram32_rdata[3] = *(p_sram32 + 3);
+//
+//  uart_send_array(UART0, "SRAM32 on:\n", 11);
+//  for (int i = 0; i < 16; i = i + 1) {
+//    sprintf(sram32_sconv, "%02X ", *(((uint8_t *) sram32_rdata) + i));
+//    uart_send_array(UART0, sram32_sconv, 3);
+//  }  
+//  uart_send_array(UART0, "\nSRAM32 off.\n", 13);
 
   // ASRAM dump
 //  uart_send_array(UART0, "Start ASRAM dump.\n", 18);
@@ -205,8 +207,15 @@ void main() {
 
   // Ethernet MAC
   uart_send_array(UART0, "ETH on:\n", 8);
+  uart_send_array(UART0, tststr, 11);
+  uart_send_array(UART0, eth_frame, 6);
+  uart_send_array(UART0, "\n", 1);
   eth_mac_init(ETH_MAC0, 0x000000183e0230d0);
-  eth_mac_tx_frame(ETH_MAC0, 1, 0x0000f1ffffffffff, eth_frame, 6);
+  while (1) {
+    eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, eth_frame, 23);  
+  //  eth_mac_tx_frame(ETH_MAC0, 1, 0x0000cc15312f5319, eth_frame, 23);
+    wait_cycle(CPU_FREQ);
+  }
   uart_send_array(UART0, "ETH off:\n", 9);
 
   // Button/LED example for FPGA
