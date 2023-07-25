@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-07-20 01:36:46 pm
+ * Last Modified: 2023-07-24 03:47:09 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -23,11 +23,15 @@ uint32_t dma_a[8];
 uint32_t dma_b[8];
 
 
-uint8_t eth_frame[23] = {
-//  0x08, 0x00,
-  0x00, 0x15,
+uint8_t eth_data[21] = {
   'O', 'U', 'A', 'I', 'R', 'I', 'D', 'I', 'O', 'T', ' ', 'A', 'U', ' ', 'B', 'O', 'U', 'L', 'O', 'T', '!'
 };
+
+uint8_t eth_data2[11] = {
+  'E', 'S', 'C', 'R', 'O', 'U', 'A', 'I', 'R', 'Y', '!'
+};
+
+uint8_t my_packet[128];
 
 void main() {  
   gpio_set_bit(GPIOA, 0);
@@ -208,15 +212,27 @@ void main() {
   // Ethernet MAC
   uart_send_array(UART0, "ETH on:\n", 8);
   uart_send_array(UART0, tststr, 11);
-  uart_send_array(UART0, eth_frame, 6);
+  uart_send_array(UART0, eth_data, 6);
   uart_send_array(UART0, "\n", 1);
   eth_mac_init(ETH_MAC0, 0x000000183e0230d0);
+
+  uint32_t packet_size = 0;
+  SCRATCH->REG[3] = packet_size;
+  packet_size = udp_packet_ipv4_format(my_packet, 0xc0a80040, 0xc0a80040, 1810, 1810, "ESCROUAIRY", 10);
+  SCRATCH->REG[3] = packet_size;
+  packet_size = ipv4_packet_format(my_packet, 0x11, 0xc0a80040, 0xc0a80040, my_packet, packet_size);
+  SCRATCH->REG[3] = packet_size;
+  eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, my_packet, packet_size);
+
   while (1) {
-    eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, eth_frame, 23);  
-  //  eth_mac_tx_frame(ETH_MAC0, 1, 0x0000cc15312f5319, eth_frame, 23);
+    eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 21, eth_data, 21);  
+  //  eth_mac_tx_frame(ETH_MAC0, 1, 0x0000cc15312f5319, eth_data, 23);
+    wait_cycle(CPU_FREQ);
+    eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 11, eth_data2, 11);  
     wait_cycle(CPU_FREQ);
   }
   uart_send_array(UART0, "ETH off:\n", 9);
+
 
   // Button/LED example for FPGA
   GPIOA->ENO &= ~(1<<4);
