@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-07-24 03:47:09 pm
+ * Last Modified: 2023-07-25 10:45:15 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -31,7 +31,10 @@ uint8_t eth_data2[11] = {
   'E', 'S', 'C', 'R', 'O', 'U', 'A', 'I', 'R', 'Y', '!'
 };
 
-uint8_t my_packet[128];
+uint8_t pkt_udp[128];
+uint8_t pkt_ipv4[128];
+uint8_t pkt2_udp[128];
+uint8_t pkt2_ipv4[128];
 
 void main() {  
   gpio_set_bit(GPIOA, 0);
@@ -216,19 +219,28 @@ void main() {
   uart_send_array(UART0, "\n", 1);
   eth_mac_init(ETH_MAC0, 0x000000183e0230d0);
 
-  uint32_t packet_size = 0;
-  SCRATCH->REG[3] = packet_size;
-  packet_size = udp_packet_ipv4_format(my_packet, 0xc0a80040, 0xc0a80040, 1810, 1810, "ESCROUAIRY", 10);
-  SCRATCH->REG[3] = packet_size;
-  packet_size = ipv4_packet_format(my_packet, 0x11, 0xc0a80040, 0xc0a80040, my_packet, packet_size);
-  SCRATCH->REG[3] = packet_size;
-  eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, my_packet, packet_size);
+  uint32_t pkt_size = 0;
+  SCRATCH->REG[3] = pkt_size;
+  pkt_size = udp_packet_ipv4_format(pkt_udp, 0xc0a80040, 0xc0a80040, 1810, 1810, "ESCROUAIRY", 10);
+  SCRATCH->REG[3] = pkt_size;
+  pkt_size = ipv4_packet_format(pkt_ipv4, 0x11, 0xc0a80040, 0xc0a80040, pkt_udp, pkt_size);
+  SCRATCH->REG[3] = pkt_size;
+  eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt_ipv4, pkt_size);
+
+  uint32_t pkt2_size = 0;
+  pkt2_size = udp_packet_ipv4_format(pkt2_udp, 0xc0a80040, 0xc0a80040, 1995, 1810, "OUAIRIDIOT AU BOULOT!", 21);
+  pkt2_size = ipv4_packet_format(pkt2_ipv4, 0x11, 0xc0a80040, 0xc0a80040, pkt2_udp, pkt2_size);
+  eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt2_ipv4, pkt2_size);
 
   while (1) {
     eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 21, eth_data, 21);  
   //  eth_mac_tx_frame(ETH_MAC0, 1, 0x0000cc15312f5319, eth_data, 23);
     wait_cycle(CPU_FREQ);
     eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 11, eth_data2, 11);  
+    wait_cycle(CPU_FREQ);
+    eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt_ipv4, pkt_size);  
+    wait_cycle(CPU_FREQ);
+    eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt2_ipv4, pkt2_size);  
     wait_cycle(CPU_FREQ);
   }
   uart_send_array(UART0, "ETH off:\n", 9);
