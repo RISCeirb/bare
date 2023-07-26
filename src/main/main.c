@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-07-26 08:20:13 am
+ * Last Modified: 2023-07-26 02:51:54 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -31,10 +31,18 @@ uint8_t eth_data2[11] = {
   'E', 'S', 'C', 'R', 'O', 'U', 'A', 'I', 'R', 'Y', '!'
 };
 
+uint8_t bytes_small[2] = {
+  0x01, 0x00
+};
+
 uint8_t pkt_udp[128];
 uint8_t pkt_ipv4[128];
 uint8_t pkt2_udp[128];
 uint8_t pkt2_ipv4[128];
+// uint8_t pkth_ipv4[128];
+// uint8_t pkth2_ipv4[128];
+// uint8_t pkth3_ipv4[128];
+
 
 void main() {  
   gpio_set_bit(GPIOA, 0);
@@ -214,37 +222,66 @@ void main() {
 
   // Ethernet MAC
   uart_send_array(UART0, "ETH on:\n", 8);
-  uart_send_array(UART0, tststr, 11);
-  uart_send_array(UART0, eth_data, 6);
-  uart_send_array(UART0, "\n", 1);
   eth_mac_init(ETH_MAC0, 0x000000183e0230d0);
 
   uint32_t pkt_size = 0;
-  SCRATCH->REG[3] = pkt_size;
-  pkt_size = udp_packet_ipv4_format(pkt_udp, 0xc0a80040, 0xc0a80040, 1810, 1810, "ESCROUAIRY", 10);
-  SCRATCH->REG[3] = pkt_size;
+  pkt_size = udp_ipv4_packet_format(pkt_udp, 0xc0a80040, 0xc0a80040, 1810, 1810, "ESCROUAIRY", 10);
   pkt_size = ipv4_packet_format(pkt_ipv4, 0x11, 0xc0a80040, 0xc0a80040, pkt_udp, pkt_size);
-  SCRATCH->REG[3] = pkt_size;
   eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt_ipv4, pkt_size);
 
   uint32_t pkt2_size = 0;
-  pkt2_size = udp_packet_ipv4_format(pkt2_udp, 0xc0a80040, 0xc0a80040, 1995, 1810, "OUAIRIDIOT AU BOULOT!", 21);
+  pkt2_size = udp_ipv4_packet_format(pkt2_udp, 0xc0a80040, 0xc0a80040, 1995, 1810, "OUAIRIDIOT AU BOULOT!", 21);
   pkt2_size = ipv4_packet_format(pkt2_ipv4, 0x11, 0xc0a80040, 0xc0a80040, pkt2_udp, pkt2_size);
   eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt2_ipv4, pkt2_size);
 
-  dbg_uart_mem_hex(UART0, my_packet, packet_size);
-  dbg_uart_mem_str(UART0, my_packet, packet_size);
+  dbg_uart_mem_hex(UART0, pkt_ipv4, pkt_size);
+  dbg_uart_mem_hex(UART0, pkt2_ipv4, pkt2_size);
+//  dbg_uart_mem_str(UART0, pkt2_ipv4, pkt2_size);
+
+//  uint32_t pkth_size = 0;
+//  pkth_size = ipv4_packet_header(pkth_ipv4);
+//  dbg_uart_mem_hex(UART0, pkth_ipv4, pkth_size);
+//
+//  uint32_t pkth2_size = 0;
+//  pkth2_size = ipv4_packet_header2(pkth2_ipv4);
+//  dbg_uart_mem_hex(UART0, pkth2_ipv4, pkth2_size);
+//
+//  uint32_t pkth3_size = 0;
+//  pkth3_size = ipv4_packet_header3(pkth3_ipv4);
+//  dbg_uart_mem_hex(UART0, pkth3_ipv4, pkth3_size);
+
+//  uint32_t pkth_size = 0;
+//  pkth_size = ipv4_packet_format(pkth_ipv4, 0x11, 0xc0a80040, 0xc0a80040, 0, 0);
+//  dbg_uart_mem_hex(UART0, pkth_ipv4, pkth_size);
+//
+//  uint32_t pkth2_size = 0;
+//  pkth2_size = ipv4_packet_format(pkth2_ipv4, 0x11, 0xc0a80040, 0xc0a80040, bytes_small, 2);
+//  dbg_uart_mem_hex(UART0, pkth2_ipv4, pkth2_size);  
+//
+//  uint32_t pkth3_size = 0;
+//  pkth3_size = ipv4_packet_format(pkth3_ipv4, 0, 0, 0, bytes_small, 2);
+//  dbg_uart_mem_hex(UART0, pkth3_ipv4, pkth3_size);
 
   while (1) {
     eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 21, eth_data, 21);  
-  //  eth_mac_tx_frame(ETH_MAC0, 1, 0x0000cc15312f5319, eth_data, 23);
     wait_cycle(CPU_FREQ);
+
+  //  eth_mac_tx_frame(ETH_MAC0, 1, 0x0000cc15312f5319, eth_data, 23);
+  //  wait_cycle(CPU_FREQ);
+
     eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 11, eth_data2, 11);  
     wait_cycle(CPU_FREQ);
     eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt_ipv4, pkt_size);  
     wait_cycle(CPU_FREQ);
     eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt2_ipv4, pkt2_size);  
     wait_cycle(CPU_FREQ);
+
+  //  eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkth_ipv4, pkth_size);  
+  //  wait_cycle(CPU_FREQ);
+  //  eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkth2_ipv4, pkth2_size);  
+  //  wait_cycle(CPU_FREQ);
+  //  eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkth3_ipv4, pkth3_size);  
+  //  wait_cycle(CPU_FREQ);
   }
   uart_send_array(UART0, "ETH off:\n", 9);
 
