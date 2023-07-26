@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-07-24 03:47:09 pm
+ * Last Modified: 2023-07-25 06:01:50 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -223,6 +223,9 @@ void main() {
   packet_size = ipv4_packet_format(my_packet, 0x11, 0xc0a80040, 0xc0a80040, my_packet, packet_size);
   SCRATCH->REG[3] = packet_size;
   eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, my_packet, packet_size);
+
+  dbg_uart_mem_hex(UART0, my_packet, packet_size);
+  dbg_uart_mem_str(UART0, my_packet, packet_size);
 
   while (1) {
     eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 21, eth_data, 21);  
