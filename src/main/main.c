@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-07-25 10:45:15 am
+ * Last Modified: 2023-07-26 08:20:13 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -231,6 +231,9 @@ void main() {
   pkt2_size = udp_packet_ipv4_format(pkt2_udp, 0xc0a80040, 0xc0a80040, 1995, 1810, "OUAIRIDIOT AU BOULOT!", 21);
   pkt2_size = ipv4_packet_format(pkt2_ipv4, 0x11, 0xc0a80040, 0xc0a80040, pkt2_udp, pkt2_size);
   eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt2_ipv4, pkt2_size);
+
+  dbg_uart_mem_hex(UART0, my_packet, packet_size);
+  dbg_uart_mem_str(UART0, my_packet, packet_size);
 
   while (1) {
     eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 21, eth_data, 21);  
