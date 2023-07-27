@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-07-27 11:01:39 am
+ * Last Modified: 2023-07-27 12:17:20 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -322,6 +322,7 @@ void main() {
       pktt_size = udp_ipv4_packet_format(pktt_udp, 0xc0a80040, 0xc0a80040, 1995, 1810, tmp, 2);
       pktt_size = ipv4_packet_format(pktt_ipv4, 0x11, 0xc0a80040, 0xc0a80040, pktt_udp, pktt_size);
       eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pktt_ipv4, pktt_size);
+      dbg_uart_mem_hex(UART0, pktt_ipv4, pktt_size);
     }
     
     while(!uart_status_idle(UART0));
