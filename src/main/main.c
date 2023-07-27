@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-07-27 09:38:32 am
+ * Last Modified: 2023-07-27 11:01:39 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -227,13 +227,13 @@ void main() {
   eth_mac_init(ETH_MAC0, 0x000000183e0230d0);
 
   uint32_t pkt_size = 0;
-  pkt_size = udp_ipv4_packet_format(pkt_udp, 0xc0a80040, 0xc0a80040, 1810, 1810, "ESCROUAIRY", 10);
-  pkt_size = ipv4_packet_format(pkt_ipv4, 0x11, 0xc0a80040, 0xc0a80040, pkt_udp, pkt_size);
+  pkt_size = udp_ipv4_packet_format(pkt_udp, 0xc0a80040, 0xc0a8011d, 1810, 1810, "ESCROUAIRY", 10);
+  pkt_size = ipv4_packet_format(pkt_ipv4, 0x11, 0xc0a80040, 0xc0a8011d, pkt_udp, pkt_size);
   eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt_ipv4, pkt_size);
 
   uint32_t pkt2_size = 0;
-  pkt2_size = udp_ipv4_packet_format(pkt2_udp, 0xc0a80040, 0xc0a80040, 1995, 1810, "OUAIRIDIOT AU BOULOT!", 21);
-  pkt2_size = ipv4_packet_format(pkt2_ipv4, 0x11, 0xc0a80040, 0xc0a80040, pkt2_udp, pkt2_size);
+  pkt2_size = udp_ipv4_packet_format(pkt2_udp, 0xc0a80040, 0xc0a8011d, 1995, 1810, "OUAIRIDIOT AU BOULOT!", 21);
+  pkt2_size = ipv4_packet_format(pkt2_ipv4, 0x11, 0xc0a80040, 0xc0a8011d, pkt2_udp, pkt2_size);
   eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt2_ipv4, pkt2_size);
 
 //  dbg_uart_mem_hex(UART0, pkt_ipv4, pkt_size);
