@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-07-26 02:51:54 pm
+ * Last Modified: 2023-07-27 09:38:32 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -42,6 +42,8 @@ uint8_t pkt2_ipv4[128];
 // uint8_t pkth_ipv4[128];
 // uint8_t pkth2_ipv4[128];
 // uint8_t pkth3_ipv4[128];
+uint8_t pktt_udp[128];
+uint8_t pktt_ipv4[128];
 
 
 void main() {  
@@ -234,8 +236,8 @@ void main() {
   pkt2_size = ipv4_packet_format(pkt2_ipv4, 0x11, 0xc0a80040, 0xc0a80040, pkt2_udp, pkt2_size);
   eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt2_ipv4, pkt2_size);
 
-  dbg_uart_mem_hex(UART0, pkt_ipv4, pkt_size);
-  dbg_uart_mem_hex(UART0, pkt2_ipv4, pkt2_size);
+//  dbg_uart_mem_hex(UART0, pkt_ipv4, pkt_size);
+//  dbg_uart_mem_hex(UART0, pkt2_ipv4, pkt2_size);
 //  dbg_uart_mem_str(UART0, pkt2_ipv4, pkt2_size);
 
 //  uint32_t pkth_size = 0;
@@ -261,7 +263,7 @@ void main() {
 //  uint32_t pkth3_size = 0;
 //  pkth3_size = ipv4_packet_format(pkth3_ipv4, 0, 0, 0, bytes_small, 2);
 //  dbg_uart_mem_hex(UART0, pkth3_ipv4, pkth3_size);
-
+/*
   while (1) {
     eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 21, eth_data, 21);  
     wait_cycle(CPU_FREQ);
@@ -284,8 +286,15 @@ void main() {
   //  wait_cycle(CPU_FREQ);
   }
   uart_send_array(UART0, "ETH off:\n", 9);
+*/
 
-
+  dbg_uart_msg(UART0, "LOOP on", 7);
+  tcn75a_init(I2C0, 0x7);
+  dbg_uart_msg(UART0, "INIT done", 9);
+  uint8_t tmp[2];
+  uint32_t cycle = read_cycle();
+  dbg_uart_msg(UART0, "RDCYCLE done", 12);
+  
   // Button/LED example for FPGA
   GPIOA->ENO &= ~(1<<4);
   uint8_t btn_on = 0;
@@ -303,6 +312,18 @@ void main() {
       gpio_set_bit(GPIOA, 1);
       uart_send_array(UART0, "Button OFF.\n", 12);
     }    
+
+    if (read_cycle() > (cycle + CPU_FREQ)) {
+      cycle = read_cycle();
+      tcn75a_read(I2C0, 0x7, tmp);
+      dbg_uart_mem_hex(UART0, tmp, 2);
+
+      uint32_t pktt_size = 0;
+      pktt_size = udp_ipv4_packet_format(pktt_udp, 0xc0a80040, 0xc0a80040, 1995, 1810, tmp, 2);
+      pktt_size = ipv4_packet_format(pktt_ipv4, 0x11, 0xc0a80040, 0xc0a80040, pktt_udp, pktt_size);
+      eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pktt_ipv4, pktt_size);
+    }
+    
     while(!uart_status_idle(UART0));
   }
 
