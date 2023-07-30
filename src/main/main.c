@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-07-27 12:17:20 pm
+ * Last Modified: 2023-07-27 04:41:26 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -159,11 +159,11 @@ void main() {
 //  uint8_t p_fval[32];
 //  uint32_t v_fsize = 0x00000800;
 //
-//  flash_init(SPI0);
+//  mx25l3233f_init(SPI0);
 //
 //  uart_send_array(UART0, "\n", 1);
 //  for (uint32_t i = 0; i < v_fsize; i = i + 32) {
-//    flash_read1(SPI0, (v_flash + i), p_fval, 32);
+//    mx25l3233f_read1(SPI0, (v_flash + i), p_fval, 32);
 //
 //    for (uint32_t b = 0; b < 32; b = b + 1) {
 //      uint8_t tmp8[3];
@@ -203,8 +203,8 @@ void main() {
 //  uint8_t flash_rdata[32];
 //  char flash_sconv[12];
 //
-//  flash_init(SPI0);
-//  flash_read1(SPI0, 0x00300000, flash_rdata, 32);
+//  mx25l3233f_init(SPI0);
+//  mx25l3233f_read1(SPI0, 0x00300000, flash_rdata, 32);
 //  
 //  uart_send_array(UART0, "Data on:\n", 9);
 //  for (int i = 0; i < 32; i = i + 1) {
@@ -214,7 +214,7 @@ void main() {
 //  uart_send_array(UART0, "\nData off.\n", 11);
 //  SCRATCH->REG[2] = (flash_rdata[3] << 24) | (flash_rdata[32] << 16) | (flash_rdata[1] << 8) | flash_rdata[0];
 //
-//  flash_rdid(SPI0, flash_rdata);
+//  mx25l3233f_rdid(SPI0, flash_rdata);
 //  for (int i = 0; i < 3; i = i + 1) {
 //    sprintf(flash_sconv, "%02X ", flash_rdata[i]);
 //    uart_send_array(UART0, flash_sconv, 3);
