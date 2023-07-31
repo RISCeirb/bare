@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-07-26 04:59:16 pm
+ * Last Modified: 2023-07-30 09:29:19 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -21,6 +21,7 @@
 #include "lib-herd.h"
 #include "flash_mx25l3233f.h"
 #include "sensor_tcn75a.h"
+#include "sensor_hdc1080.h"
 
 
 // ******************************

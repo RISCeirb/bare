@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-07-27 04:41:26 pm
+ * Last Modified: 2023-07-31 07:33:02 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -290,9 +290,11 @@ void main() {
 
   dbg_uart_msg(UART0, "LOOP on", 7);
   tcn75a_init(I2C0, 0x7);
+  hdc1080_init(I2C0);
   dbg_uart_msg(UART0, "INIT done", 9);
-  uint8_t tmp[2];
-  uint32_t cycle = read_cycle();
+  uint8_t error;
+  uint8_t measure[6];
+  uint64_t cycle = read_cycle();
   dbg_uart_msg(UART0, "RDCYCLE done", 12);
   
   // Button/LED example for FPGA
@@ -314,12 +316,46 @@ void main() {
     }    
 
     if (read_cycle() > (cycle + CPU_FREQ)) {
+    //  for (uint32_t b = 0; b < 6; b = b + 1) {
+    //    measure[b] = 0;
+    //  }
+
       cycle = read_cycle();
-      tcn75a_read(I2C0, 0x7, tmp);
-      dbg_uart_mem_hex(UART0, tmp, 2);
+      error = tcn75a_read(I2C0, 0x7, measure);
+      if (error) {
+        dbg_uart_msg(UART0, "ERROR TCN", 9);
+      }
+      dbg_uart_mem_hex(UART0, (measure + 0), 2);
+      dbg_uart_msg(UART0, "END TCN", 7);
+
+      error = hdc1080_read_temperature(I2C0, (measure + 2));
+      if (error) {
+        dbg_uart_msg(UART0, "ERROR TMP", 9);
+      }
+      dbg_uart_mem_hex(UART0, (measure + 2), 2);
+      dbg_uart_msg(UART0, "END TMP", 7);
+
+      error = hdc1080_read_humidity(I2C0, (measure + 4));
+      if (error) {
+        dbg_uart_msg(UART0, "ERROR HUM", 9);
+      }
+      dbg_uart_mem_hex(UART0, (measure + 4), 2);
+      dbg_uart_msg(UART0, "END HUM", 7);
+      
+      dbg_uart_msg(UART0, "Measurements:", 13);
+      dbg_uart_mem_hex(UART0, measure, 6);
+
+//      gpio_set_bit(GPIOA, 16);
+//      I2C0->ADDR = HDC1080_I2C_ADDR;
+//      i2c_req_u8(I2C0, 1, 0, HDC1080_REG_TEMP);
+//      gpio_set_bit(GPIOA, 17);
+//      wait_cycle(HDC1080_CONVTIME_14BIT);
+//      i2c_read_array(I2C0, (measure + 2), 2);
+//      gpio_rst_bit(GPIOA, 17);
+//      gpio_rst_bit(GPIOA, 16);
 
       uint32_t pktt_size = 0;
-      pktt_size = udp_ipv4_packet_format(pktt_udp, 0xc0a80040, 0xc0a80040, 1995, 1810, tmp, 2);
+      pktt_size = udp_ipv4_packet_format(pktt_udp, 0xc0a80040, 0xc0a80040, 1995, 1810, measure, 6);
       pktt_size = ipv4_packet_format(pktt_ipv4, 0x11, 0xc0a80040, 0xc0a80040, pktt_udp, pktt_size);
       eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pktt_ipv4, pktt_size);
       dbg_uart_mem_hex(UART0, pktt_ipv4, pktt_size);
