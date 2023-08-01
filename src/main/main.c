@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-08-01 09:26:06 am
+ * Last Modified: 2023-08-01 09:32:05 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -357,12 +357,12 @@ void main() {
       dbg_uart_mem_hex(UART0, (measure + 6), 4);
       dbg_uart_msg(UART0, "END MEA", 7);
       
-      error = tcn75a_test_read_temperature(I2C0, 0x7, (measure + 10));
-      if (error) {
-        dbg_uart_msg(UART0, "ERROR TCN1", 10);
-      }
-      dbg_uart_mem_hex(UART0, (measure + 10), 2);
-      dbg_uart_msg(UART0, "END TCN1", 8);
+//      error = tcn75a_test_read_temperature(I2C0, 0x7, (measure + 10));
+//      if (error) {
+//        dbg_uart_msg(UART0, "ERROR TCN1", 10);
+//      }
+//      dbg_uart_mem_hex(UART0, (measure + 10), 2);
+//      dbg_uart_msg(UART0, "END TCN1", 8);
       
       dbg_uart_msg(UART0, "Measurements:", 13);
       dbg_uart_mem_hex(UART0, measure, 12);
