@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-07-31 07:33:02 pm
+ * Last Modified: 2023-08-01 09:26:06 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -293,7 +293,7 @@ void main() {
   hdc1080_init(I2C0);
   dbg_uart_msg(UART0, "INIT done", 9);
   uint8_t error;
-  uint8_t measure[6];
+  uint8_t measure[12];
   uint64_t cycle = read_cycle();
   dbg_uart_msg(UART0, "RDCYCLE done", 12);
   
@@ -321,7 +321,7 @@ void main() {
     //  }
 
       cycle = read_cycle();
-      error = tcn75a_read(I2C0, 0x7, measure);
+      error = tcn75a_read_temperature(I2C0, 0x7, (measure + 0));
       if (error) {
         dbg_uart_msg(UART0, "ERROR TCN", 9);
       }
@@ -332,7 +332,11 @@ void main() {
       if (error) {
         dbg_uart_msg(UART0, "ERROR TMP", 9);
       }
-      dbg_uart_mem_hex(UART0, (measure + 2), 2);
+      dbg_uart_mem_hex(UART0, (measure + 2), 2);      
+      dbg_uart_msg(UART0, "FORMAT", 6);
+      uint16_t tmp_format = (((uint16_t) measure[2]) << 8) | ((uint16_t) measure[3]);
+      tmp_format = ((tmp_format * 165) >> 16) - 40;
+      dbg_uart_mem_hex(UART0, (uint8_t *) &tmp_format, 2);  
       dbg_uart_msg(UART0, "END TMP", 7);
 
       error = hdc1080_read_humidity(I2C0, (measure + 4));
@@ -340,10 +344,28 @@ void main() {
         dbg_uart_msg(UART0, "ERROR HUM", 9);
       }
       dbg_uart_mem_hex(UART0, (measure + 4), 2);
+      dbg_uart_msg(UART0, "FORMAT", 6);
+      uint16_t hum_format = (((uint16_t) measure[4]) << 8) | ((uint16_t) measure[5]);
+      hum_format = ((hum_format * 100) >> 16);
+      dbg_uart_mem_hex(UART0, (uint8_t *) &hum_format, 2);  
       dbg_uart_msg(UART0, "END HUM", 7);
+
+      error = hdc1080_read_measure(I2C0, (measure + 6));
+      if (error) {
+        dbg_uart_msg(UART0, "ERROR MEA", 9);
+      }
+      dbg_uart_mem_hex(UART0, (measure + 6), 4);
+      dbg_uart_msg(UART0, "END MEA", 7);
+      
+      error = tcn75a_test_read_temperature(I2C0, 0x7, (measure + 10));
+      if (error) {
+        dbg_uart_msg(UART0, "ERROR TCN1", 10);
+      }
+      dbg_uart_mem_hex(UART0, (measure + 10), 2);
+      dbg_uart_msg(UART0, "END TCN1", 8);
       
       dbg_uart_msg(UART0, "Measurements:", 13);
-      dbg_uart_mem_hex(UART0, measure, 6);
+      dbg_uart_mem_hex(UART0, measure, 12);
 
 //      gpio_set_bit(GPIOA, 16);
 //      I2C0->ADDR = HDC1080_I2C_ADDR;
@@ -355,7 +377,7 @@ void main() {
 //      gpio_rst_bit(GPIOA, 16);
 
       uint32_t pktt_size = 0;
-      pktt_size = udp_ipv4_packet_format(pktt_udp, 0xc0a80040, 0xc0a80040, 1995, 1810, measure, 6);
+      pktt_size = udp_ipv4_packet_format(pktt_udp, 0xc0a80040, 0xc0a80040, 1995, 1810, measure, 12);
       pktt_size = ipv4_packet_format(pktt_ipv4, 0x11, 0xc0a80040, 0xc0a80040, pktt_udp, pktt_size);
       eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pktt_ipv4, pktt_size);
       dbg_uart_mem_hex(UART0, pktt_ipv4, pktt_size);
