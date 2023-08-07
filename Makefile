@@ -12,7 +12,7 @@ CFLAGS += -Woverflow
 CFLAGS += -DXLEN=${XLEN} -DCONFIG_${DES_CFG} -DBOARD_${BOARD_CFG}
 LIB_HERD_PATH = ../lib-herd
 INCLUDE = -I${LIB_HERD_PATH}/src/
-INCLUDE += -I${LIB_HERD_PATH}/src/des/
+INCLUDE += -I${LIB_HERD_PATH}/src/hw/
 INCLUDE += -I${LIB_HERD_PATH}/src/sys/
 INCLUDE += -I${LIB_HERD_PATH}/src/driver/
 ELF2HEX = ../../tools/elf2hex.py
