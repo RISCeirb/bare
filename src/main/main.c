@@ -74,17 +74,17 @@ void main() {
 //  // DMA example 0 
 //  dma_addr((uintptr_t) dma_a, (uintptr_t) dma_b, 8 * 4);
 //  dma_data(dma_init, 1);
-//  dma_config(DMA_START_ON, DMA_RW_W, DMA_SIZE_64, DMA_MMODE_DATA, DMA_SMODE_MB4S);
+//  dma_config(DMA_START_ON, DMA_RW_W, DMA_SIZE_64, DMA_MMODE_DATA, DMA_SMODE_MILK);
 //
 //  // DMA example 1 
 //  dma_addr((uintptr_t) dma_b, (uintptr_t) dma_a, 8 * 4);
 //  dma_data(dma_init, 1);
-//  dma_config(DMA_START_ON, DMA_RW_W, DMA_SIZE_32, DMA_MMODE_DATA, DMA_SMODE_MB4S);
+//  dma_config(DMA_START_ON, DMA_RW_W, DMA_SIZE_32, DMA_MMODE_DATA, DMA_SMODE_MILK);
 //
 //  // DMA example 2 
 //  dma_addr((uintptr_t) dma_b, (uintptr_t) &dma_a[0], 5 * 4);
 //  dma_data(dma_init, 1);
-//  dma_config(DMA_START_ON, DMA_RW_W, DMA_SIZE_64, DMA_MMODE_DATA, DMA_SMODE_MB4S);
+//  dma_config(DMA_START_ON, DMA_RW_W, DMA_SIZE_64, DMA_MMODE_DATA, DMA_SMODE_MILK);
 
 //  // SRAM 8 bits
 //  uart_send_array(UART0, "Start SRAM8.\n", 13);
