@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-08-01 09:32:05 am
+ * Last Modified: 2023-08-03 04:37:12 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -288,14 +288,60 @@ void main() {
   uart_send_array(UART0, "ETH off:\n", 9);
 */
 
-  dbg_uart_msg(UART0, "LOOP on", 7);
-  tcn75a_init(I2C0, 0x7);
-  hdc1080_init(I2C0);
-  dbg_uart_msg(UART0, "INIT done", 9);
   uint8_t error;
-  uint8_t measure[12];
   uint64_t cycle = read_cycle();
   dbg_uart_msg(UART0, "RDCYCLE done", 12);
+
+  // ******************************
+  //        SENSORS / ETHERNET
+  // ******************************
+//  dbg_uart_msg(UART0, "SENSOR CFG", 10);
+//  uint8_t measure[12];
+//  tcn75a_init(I2C0, 0x7);
+//  hdc1080_init(I2C0);
+//  dbg_uart_msg(UART0, "CFG DONE", 8);
+
+  // ******************************
+  //             RTC
+  // ******************************
+  dbg_uart_msg(UART0, "RTC CFG", 7);
+  uint8_t time_init[12];
+  time_init[0] = 0x80;
+  uint8_t time_now[12];
+  time_struct time_format;
+  mcp79410_init(I2C0, MCP79410_RTCC_I2C_ADDR);
+  error = mcp79410_write_time_sec(I2C0, (time_init + 0));
+  if (error) {
+    dbg_uart_msg(UART0, "ERROR CFG", 9);
+  }
+  dbg_uart_msg(UART0, "CFG DONE", 8);
+
+  dbg_uart_msg(UART0, "RTC SRAM", 8);
+  uint8_t sram_buf[64];
+  error = mcp79410_read_sram(I2C0, 0x00, sram_buf, 64);
+  dbg_uart_mem_hex(UART0, sram_buf, 64);
+  if (error) {
+    dbg_uart_msg(UART0, "ERROR0 SRAM", 11);
+  }
+  uint8_t sram_wdata[4] = {0x18, 0x10, 0x95, 0x51};
+  error = mcp79410_write_sram(I2C0, 0x00, (sram_wdata + 0), 2);
+  if (error) {
+    dbg_uart_msg(UART0, "ERROR1 SRAM", 11);
+  }
+  error = mcp79410_write_sram(I2C0, 0x10, (sram_wdata + 2), 2);
+  if (error) {
+    dbg_uart_msg(UART0, "ERROR2 SRAM", 11);
+  }
+  error = mcp79410_write_sram(I2C0, 0x24, (sram_wdata + 0), 4);
+  if (error) {
+    dbg_uart_msg(UART0, "ERROR3 SRAM", 11);
+  }
+  error = mcp79410_read_sram(I2C0, 0x00, sram_buf, 64);
+  dbg_uart_mem_hex(UART0, sram_buf, 64);
+  if (error) {
+    dbg_uart_msg(UART0, "ERROR4 SRAM", 11);
+  }
+  dbg_uart_msg(UART0, "SRAM DONE", 9);
   
   // Button/LED example for FPGA
   GPIOA->ENO &= ~(1<<4);
@@ -316,71 +362,72 @@ void main() {
     }    
 
     if (read_cycle() > (cycle + CPU_FREQ)) {
-    //  for (uint32_t b = 0; b < 6; b = b + 1) {
-    //    measure[b] = 0;
-    //  }
-
       cycle = read_cycle();
-      error = tcn75a_read_temperature(I2C0, 0x7, (measure + 0));
-      if (error) {
-        dbg_uart_msg(UART0, "ERROR TCN", 9);
-      }
-      dbg_uart_mem_hex(UART0, (measure + 0), 2);
-      dbg_uart_msg(UART0, "END TCN", 7);
 
-      error = hdc1080_read_temperature(I2C0, (measure + 2));
-      if (error) {
-        dbg_uart_msg(UART0, "ERROR TMP", 9);
-      }
-      dbg_uart_mem_hex(UART0, (measure + 2), 2);      
-      dbg_uart_msg(UART0, "FORMAT", 6);
-      uint16_t tmp_format = (((uint16_t) measure[2]) << 8) | ((uint16_t) measure[3]);
-      tmp_format = ((tmp_format * 165) >> 16) - 40;
-      dbg_uart_mem_hex(UART0, (uint8_t *) &tmp_format, 2);  
-      dbg_uart_msg(UART0, "END TMP", 7);
-
-      error = hdc1080_read_humidity(I2C0, (measure + 4));
-      if (error) {
-        dbg_uart_msg(UART0, "ERROR HUM", 9);
-      }
-      dbg_uart_mem_hex(UART0, (measure + 4), 2);
-      dbg_uart_msg(UART0, "FORMAT", 6);
-      uint16_t hum_format = (((uint16_t) measure[4]) << 8) | ((uint16_t) measure[5]);
-      hum_format = ((hum_format * 100) >> 16);
-      dbg_uart_mem_hex(UART0, (uint8_t *) &hum_format, 2);  
-      dbg_uart_msg(UART0, "END HUM", 7);
-
-      error = hdc1080_read_measure(I2C0, (measure + 6));
-      if (error) {
-        dbg_uart_msg(UART0, "ERROR MEA", 9);
-      }
-      dbg_uart_mem_hex(UART0, (measure + 6), 4);
-      dbg_uart_msg(UART0, "END MEA", 7);
-      
-//      error = tcn75a_test_read_temperature(I2C0, 0x7, (measure + 10));
+      // ******************************
+      //        SENSORS / ETHERNET
+      // ******************************
+//      error = tcn75a_read_temperature(I2C0, 0x7, (measure + 0));
 //      if (error) {
-//        dbg_uart_msg(UART0, "ERROR TCN1", 10);
+//        dbg_uart_msg(UART0, "ERROR TCN", 9);
 //      }
-//      dbg_uart_mem_hex(UART0, (measure + 10), 2);
-//      dbg_uart_msg(UART0, "END TCN1", 8);
-      
-      dbg_uart_msg(UART0, "Measurements:", 13);
-      dbg_uart_mem_hex(UART0, measure, 12);
+//      dbg_uart_mem_hex(UART0, (measure + 0), 2);
+//      dbg_uart_msg(UART0, "END TCN", 7);
+//
+//      error = hdc1080_read_temperature(I2C0, (measure + 2));
+//      if (error) {
+//        dbg_uart_msg(UART0, "ERROR TMP", 9);
+//      }
+//      dbg_uart_mem_hex(UART0, (measure + 2), 2);      
+//      dbg_uart_msg(UART0, "FORMAT", 6);
+//      uint16_t tmp_format = (((uint16_t) measure[2]) << 8) | ((uint16_t) measure[3]);
+//      tmp_format = ((tmp_format * 165) >> 16) - 40;
+//      dbg_uart_mem_hex(UART0, (uint8_t *) &tmp_format, 2);  
+//      dbg_uart_msg(UART0, "END TMP", 7);
+//
+//      error = hdc1080_read_humidity(I2C0, (measure + 4));
+//      if (error) {
+//        dbg_uart_msg(UART0, "ERROR HUM", 9);
+//      }
+//      dbg_uart_mem_hex(UART0, (measure + 4), 2);
+//      dbg_uart_msg(UART0, "FORMAT", 6);
+//      uint16_t hum_format = (((uint16_t) measure[4]) << 8) | ((uint16_t) measure[5]);
+//      hum_format = ((hum_format * 100) >> 16);
+//      dbg_uart_mem_hex(UART0, (uint8_t *) &hum_format, 2);  
+//      dbg_uart_msg(UART0, "END HUM", 7);
+//
+//      error = hdc1080_read_measure(I2C0, (measure + 6));
+//      if (error) {
+//        dbg_uart_msg(UART0, "ERROR MEA", 9);
+//      }
+//      dbg_uart_mem_hex(UART0, (measure + 6), 4);
+//      dbg_uart_msg(UART0, "END MEA", 7);
+//      
+//      dbg_uart_msg(UART0, "Measurements:", 13);
+//      dbg_uart_mem_hex(UART0, measure, 12);
+//
+//      uint32_t pktt_size = 0;
+//      pktt_size = udp_ipv4_packet_format(pktt_udp, 0xc0a80040, 0xc0a80040, 1995, 1810, measure, 12);
+//      pktt_size = ipv4_packet_format(pktt_ipv4, 0x11, 0xc0a80040, 0xc0a80040, pktt_udp, pktt_size);
+//      eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pktt_ipv4, pktt_size);
+//      dbg_uart_mem_hex(UART0, pktt_ipv4, pktt_size);
 
-//      gpio_set_bit(GPIOA, 16);
-//      I2C0->ADDR = HDC1080_I2C_ADDR;
-//      i2c_req_u8(I2C0, 1, 0, HDC1080_REG_TEMP);
-//      gpio_set_bit(GPIOA, 17);
-//      wait_cycle(HDC1080_CONVTIME_14BIT);
-//      i2c_read_array(I2C0, (measure + 2), 2);
-//      gpio_rst_bit(GPIOA, 17);
-//      gpio_rst_bit(GPIOA, 16);
+      // ******************************
+      //             RTC
+      // ******************************
+      error = mcp79410_read_time_reg(I2C0, (time_now + 0));
+      if (error) {
+        dbg_uart_msg(UART0, "ERROR SEC", 9);
+      }
+      dbg_uart_mem_hex(UART0, (time_now + 0), 10);
+      dbg_uart_msg(UART0, "END SEC", 7);
 
-      uint32_t pktt_size = 0;
-      pktt_size = udp_ipv4_packet_format(pktt_udp, 0xc0a80040, 0xc0a80040, 1995, 1810, measure, 12);
-      pktt_size = ipv4_packet_format(pktt_ipv4, 0x11, 0xc0a80040, 0xc0a80040, pktt_udp, pktt_size);
-      eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pktt_ipv4, pktt_size);
-      dbg_uart_mem_hex(UART0, pktt_ipv4, pktt_size);
+      error = mcp79410_read_time_format(I2C0, &time_format, 21);
+      if (error) {
+        dbg_uart_msg(UART0, "ERROR TFORMAT", 13);
+      }
+      dbg_uart_mem_hex(UART0, (uint8_t *) &time_format, 8);
+      dbg_uart_msg(UART0, "END TFORMAT", 11);      
     }
     
     while(!uart_status_idle(UART0));
