@@ -2,14 +2,14 @@ PRJ_DIR = `pwd`
 NAME = bare
 XLEN = 32
 TOOLCHAIN = riscv32-unknown-elf
-DES_CFG = HESP32AU1V000
+HW_CFG = HESP32AU1V000
 BOARD_CFG = SIM
 CC = ${TOOLCHAIN}-gcc
 AR = ${TOOLCHAIN}-ar
 LD = ${TOOLCHAIN}-ld
 CFLAGS = -O1 -nostartfiles -fstrict-volatile-bitfields -march=rv${XLEN}i
 CFLAGS += -Woverflow 
-CFLAGS += -DXLEN=${XLEN} -DCONFIG_${DES_CFG} -DBOARD_${BOARD_CFG}
+CFLAGS += -DXLEN=${XLEN} -DCONFIG_${HW_CFG} -DBOARD_${BOARD_CFG}
 LIB_HERD_PATH = ../lib-herd
 INCLUDE = -I${LIB_HERD_PATH}/src/
 INCLUDE += -I${LIB_HERD_PATH}/src/hw/
