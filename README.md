@@ -2,10 +2,10 @@
 
 
 ```
-  make hex DES_CFG=HESP32AU1V000 BOARD_CFG=CMOD_A7_35T
+  make hex HW_CFG=HESP32AU1V000 BOARD_CFG=CMOD_A7_35T
 ```
 
-**List of available designs `DES_CFG`:
+**List of available hardware designs `HW_CFG`:
 - *default*
 - *HESP32AU1V000*
 
