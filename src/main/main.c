@@ -224,7 +224,7 @@ void main() {
 
   // Ethernet MAC
   uart_send_array(UART0, "ETH on:\n", 8);
-  eth_mac_init(ETH_MAC0, 0x000000183e0230d0);
+  eth_mac_init(ETH_MAC0, 0x000000183e0230d0, ETH_FORMAT_DEFAULT);
 
   uint32_t pkt_size = 0;
   pkt_size = udp_ipv4_packet_format(pkt_udp, 0xc0a80040, 0xc0a8011d, 1810, 1810, "ESCROUAIRY", 10);

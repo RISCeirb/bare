@@ -10,6 +10,7 @@ CFLAGS += -Woverflow
 CFLAGS += -DCONFIG_${HW_CFG} -DBOARD_${BOARD_CFG}
 LIB_HERD_PATH = ../lib-herd
 INCLUDE = -I${LIB_HERD_PATH}/src/
+INCLUDE += -I${LIB_HERD_PATH}/src/board/
 INCLUDE += -I${LIB_HERD_PATH}/src/hw/
 INCLUDE += -I${LIB_HERD_PATH}/src/sys/
 INCLUDE += -I${LIB_HERD_PATH}/src/driver/
@@ -17,7 +18,7 @@ ELF2HEX = ../../tools/elf2hex.py
 
 export PRJ_DIR TOOLCHAIN CC AR CFLAGS NAME ELF2HEX
 
-include ${LIB_HERD_PATH}/board/${BOARD_CFG}.mk
+include ${LIB_HERD_PATH}/src/board/${BOARD_CFG}.mk
 include ${LIB_HERD_PATH}/src/hw/${HW_CFG}.mk
 
 build-dir:
@@ -36,7 +37,7 @@ elf: libs
 	${CC} ${CFLAGS} ${INCLUDE} -c src/main/init.c -o obj/init.o
 	${CC} ${CFLAGS} ${INCLUDE} -c src/main/main.c -o obj/main.o
 #	${LD} -static -T script.ld obj/*.o lib/*.a -o ${PRJ_DIR}/elf/${NAME}.elf
-	${LD} ${CFLAGS} ${INCLUDE} -T ${LIB_HERD_PATH}/board/${BOARD_CFG}.ld obj/*.o lib/*.a -o ${PRJ_DIR}/elf/${NAME}.elf
+	${LD} ${CFLAGS} ${INCLUDE} -T ${LIB_HERD_PATH}/src/board/${BOARD_CFG}.ld obj/*.o lib/*.a -o ${PRJ_DIR}/elf/${NAME}.elf
 
 lst: elf
 	${TOOLCHAIN}-objdump -D ${PRJ_DIR}/elf/${NAME}.elf -M numeric > ${PRJ_DIR}/lst/${NAME}.lst
