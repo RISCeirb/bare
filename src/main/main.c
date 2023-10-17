@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-08-07 09:05:44 am
+ * Last Modified: 2023-10-16 06:24:31 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -344,20 +344,20 @@ void main() {
   dbg_uart_msg(UART0, "SRAM DONE", 9);
   
   // Button/LED example for FPGA
-  GPIOA->ENO &= ~(1<<4);
+  GPIO_BTN->ENO &= ~(1<<PIN_BTN0);
   uint8_t btn_on = 0;
-  gpio_set_bit(GPIOA, 0);
-  gpio_set_bit(GPIOA, 1);
+  gpio_set_bit(GPIO_LED, PIN_LED0);
+  gpio_set_bit(GPIO_LED, 1);
   while(1) {    
-    if ((btn_on == 0) & ((GPIOA->REG & (1<<4)) != 0)) {
+    if ((btn_on == 0) & ((GPIO_BTN->REG & (1<<PIN_BTN0)) != 0)) {
       btn_on = 1;
-      gpio_set_bit(GPIOA, 0);
-      gpio_rst_bit(GPIOA, 1);
+      gpio_set_bit(GPIO_LED, PIN_LED0);
+      gpio_rst_bit(GPIO_LED, PIN_LED1);
       uart_send_array(UART0, "Button ON.\n", 11);      
-    } else if ((btn_on != 0) & ((GPIOA->REG & (1<<4)) == 0)) {
+    } else if ((btn_on != 0) & ((GPIO_BTN->REG & (1<<PIN_BTN0)) == 0)) {
       btn_on = 0;
-      gpio_rst_bit(GPIOA, 0);
-      gpio_set_bit(GPIOA, 1);
+      gpio_rst_bit(GPIO_LED, PIN_LED0);
+      gpio_set_bit(GPIO_LED, PIN_LED1);
       uart_send_array(UART0, "Button OFF.\n", 12);
     }    
 
