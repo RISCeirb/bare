@@ -154,18 +154,24 @@ void main() {
 
 
   // FLASH dump
+  gpio_set_bit(GPIO_LED, PIN_LED3);
   uart_send_array(UART0, "Start FLASH dump.\n", 18);
+  gpio_set_bit(GPIO_LED, PIN_LED4);
   uint32_t v_flash = 0x00400000;
   uint8_t p_fval[32];
-  uint32_t v_fsize = 0x00000800;
+  uint32_t v_fsize = 0x00000100;
 
+  //dbg_uart_msg(UART0, "LED5", 4);
+  gpio_set_bit(GPIO_LED, PIN_LED5);
   mx25l3233f_init(SPI0);
+  gpio_set_bit(GPIO_LED, PIN_LED6);
+  //dbg_uart_msg(UART0, "LED6", 4);
 
   uart_send_array(UART0, "\n", 1);
-  for (uint32_t i = 0; i < v_fsize; i = i + 32) {
-    mx25l3233f_read1(SPI0, (v_flash + i), p_fval, 32);
+  for (uint32_t i = 0; i < v_fsize; i = i + 8) {
+    mx25l3233f_read1(SPI0, (v_flash + i), p_fval, 8);
 
-    for (uint32_t b = 0; b < 32; b = b + 1) {
+    for (uint32_t b = 0; b < 8; b = b + 1) {
       uint8_t tmp8[3];
       sprintf(tmp8, "%02X ", *((p_fval + b)));
       uart_send_array(UART0, tmp8, 3);
@@ -173,6 +179,7 @@ void main() {
 
     uart_send_array(UART0, "\n", 1);  
   }
+  gpio_set_bit(GPIO_LED, PIN_LED7);
 
   uart_send_array(UART0, "End FLASH dump.\n", 17);
 
