@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-10-16 06:24:31 pm
+ * Last Modified: 2023-10-17 05:17:59 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -154,27 +154,27 @@ void main() {
 
 
   // FLASH dump
-//  uart_send_array(UART0, "Start FLASH dump.\n", 18);
-//  uint32_t v_flash = 0x00300000;
-//  uint8_t p_fval[32];
-//  uint32_t v_fsize = 0x00000800;
-//
-//  mx25l3233f_init(SPI0);
-//
-//  uart_send_array(UART0, "\n", 1);
-//  for (uint32_t i = 0; i < v_fsize; i = i + 32) {
-//    mx25l3233f_read1(SPI0, (v_flash + i), p_fval, 32);
-//
-//    for (uint32_t b = 0; b < 32; b = b + 1) {
-//      uint8_t tmp8[3];
-//      sprintf(tmp8, "%02X ", *((p_fval + b)));
-//      uart_send_array(UART0, tmp8, 3);
-//    }
-//
-//    uart_send_array(UART0, "\n", 1);  
-//  }
-//
-//  uart_send_array(UART0, "End FLASH dump.\n", 17);
+  uart_send_array(UART0, "Start FLASH dump.\n", 18);
+  uint32_t v_flash = 0x00400000;
+  uint8_t p_fval[32];
+  uint32_t v_fsize = 0x00000800;
+
+  mx25l3233f_init(SPI0);
+
+  uart_send_array(UART0, "\n", 1);
+  for (uint32_t i = 0; i < v_fsize; i = i + 32) {
+    mx25l3233f_read1(SPI0, (v_flash + i), p_fval, 32);
+
+    for (uint32_t b = 0; b < 32; b = b + 1) {
+      uint8_t tmp8[3];
+      sprintf(tmp8, "%02X ", *((p_fval + b)));
+      uart_send_array(UART0, tmp8, 3);
+    }
+
+    uart_send_array(UART0, "\n", 1);  
+  }
+
+  uart_send_array(UART0, "End FLASH dump.\n", 17);
 
   // AXI4
 //  uart_send_array(UART0, "Start AXI4.\n", 12);
