@@ -67,6 +67,61 @@ void main() {
   while(!uart_status_idle(UART0));
   gpio_rst_bit(GPIOA, 0);
 
+  // PWM example 0
+//  PWM0->PRE = 0;
+//  PWM0->INV = 6;
+//  PWM0->PERIOD = 9;
+//  pwm_config(PWM0, 1);
+//
+//  PWM1->PRE = 1;
+//  PWM1->INV = 6;
+//  PWM1->PERIOD = 9;
+//  pwm_config(PWM1, 1);
+//
+//  PWM2->PRE = 0;
+//  PWM2->INV = 1;
+//  PWM2->PERIOD = 9;
+//  pwm_config(PWM2, 1);
+//
+//  PWM3->PRE = 0;
+//  PWM3->INV = 24;
+//  PWM3->PERIOD = 99;
+//  pwm_config(PWM3, 1);
+//
+//  wait_cycle(1000);
+//  pwm_config(PWM1, 0);
+
+  // RGB example 0
+  PWM0->PRE = 0;
+  PWM0->INV = 24;
+  PWM0->PERIOD = 99;
+  pwm_config(PWM0, 1);
+
+  PWM1->PRE = 0;
+  PWM1->INV = 24;
+  PWM1->PERIOD = 99;
+  pwm_config(PWM1, 0);
+
+  PWM2->PRE = 0;
+  PWM2->INV = 24;
+  PWM2->PERIOD = 99;
+  pwm_config(PWM2, 0);
+
+  PWM3->PRE = 0;
+  PWM3->INV = 24;
+  PWM3->PERIOD = 99;
+  pwm_config(PWM3, 1);
+
+  PWM4->PRE = 0;
+  PWM4->INV = 24;
+  PWM4->PERIOD = 99;
+  pwm_config(PWM4, 1);
+
+  PWM5->PRE = 0;
+  PWM5->INV = 24;
+  PWM5->PERIOD = 99;
+  pwm_config(PWM5, 0);
+
 //  uint32_t dma_init[2];
 //  dma_init[0] = 1;
 //  dma_init[1] = 0;
