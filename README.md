@@ -2,12 +2,12 @@
 
 
 ```
-  make hex HW_CFG=WAESP32AU1V000 BOARD_CFG=CMOD_A7_35T
+  make hex HW_CFG=WAESP32AU1V010 BOARD_CFG=CMOD_A7_35T
 ```
 
 **List of available hardware designs `HW_CFG`:
 - *default*
-- *WAESP32AU1V000*
+- *WAESP32AU1V010*
 
 **List of available boards `BOARD_CFG`:
 - *SIM*
