@@ -14,7 +14,7 @@ INCLUDE += -I${LIB_HERD_PATH}/src/board/
 INCLUDE += -I${LIB_HERD_PATH}/src/hw/
 INCLUDE += -I${LIB_HERD_PATH}/src/sys/
 INCLUDE += -I${LIB_HERD_PATH}/src/driver/
-ELF2HEX = ../../tools/elf2hex.py
+ELF2HEX = ../../scripts/elf2hex.py
 
 export PRJ_DIR TOOLCHAIN CC AR CFLAGS NAME ELF2HEX
 
