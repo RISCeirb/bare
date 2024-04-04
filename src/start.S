@@ -3,11 +3,11 @@
  * Created Date: 2023-03-31 02:51:10 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-08-21 03:12:11 pm
+ * Last Modified: 2024-04-01 02:33:52 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
- * Copyright (c) 2023 HerdWare
+ * Copyright (c) 2024 HerdWare
  * -----
  * Description: 
  */
@@ -29,7 +29,7 @@ _start:
 _end_trigger:
   li x10, 0x1c004000
   li x11, 31
-  call	x1, gpio_set_bit
+  call	x1, gpio_pin_set
 
 _end:
   j _end
