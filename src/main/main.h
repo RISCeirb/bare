@@ -3,11 +3,11 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-10-18 06:40:35 pm
+ * Last Modified: 2024-04-05 08:25:04 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
- * Copyright (c) 2023 HerdWare
+ * Copyright (c) 2024 HerdWare
  * -----
  * Description: 
  */
@@ -30,6 +30,8 @@
 // ******************************
 //             MACRO
 // ******************************
+#define MODE_TIME   0
+#define MODE_TEMP   1
 
 // ******************************
 //        EXTERNAL VARIABLE

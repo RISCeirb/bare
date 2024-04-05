@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-04-04 09:03:55 pm
+ * Last Modified: 2024-04-05 10:35:30 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -79,30 +79,29 @@ void main() {
   
   // Button/LED example for FPGA
   gpio_mode(GPIO_BTN, PIN_BTN0, GPIO_MODE_IN);
+  gpio_mode(GPIO_BTN, PIN_BTN1, GPIO_MODE_IN);
+  gpio_mode(GPIO_BTN, PIN_BTN2, GPIO_MODE_IN);
+  gpio_mode(GPIO_BTN, PIN_BTN3, GPIO_MODE_IN);
+  gpio_mode(GPIO_BTN, PIN_BTN4, GPIO_MODE_IN);
   uint8_t btn_on = 0;
   gpio_pin_set(GPIO_LED, PIN_LED0);
   gpio_pin_set(GPIO_LED, 1);
+
   //Scan7s
   scan7s_config(SCAN7S0, 0xff, 0, 0, 1, 2000);
   scan7s_write_c0_3_u32(SCAN7S0, 0x00000000);
   scan7s_write_c4_7_u32(SCAN7S0, 0x00000000);
   
-  // Button/LED example for FPGA
-  GPIO_BTN->ENO &= ~(1<<PIN_BTN0);
-  GPIO_BTN->ENO &= ~(1<<PIN_BTN1);
-  GPIO_BTN->ENO &= ~(1<<PIN_BTN2);
-  GPIO_BTN->ENO &= ~(1<<PIN_BTN3);
-  GPIO_BTN->ENO &= ~(1<<PIN_BTN4);
-  uint8_t btn_on = 0;
-  gpio_set_bit(GPIO_LED, PIN_LED0);
-  gpio_set_bit(GPIO_LED, 1);
-
+  uint8_t mode = MODE_TIME;
   uint64_t cold = read_cycle();
   uint64_t cnew = 0;
   uint8_t second = 0;
   uint8_t minute = 0;
   uint8_t hour = 0;
   uint8_t day = 0;
+  uint8_t temp_sign;
+  uint8_t temp_int;
+  uint16_t temp_float;
   uint8_t seg7[8];
 
   uint8_t btn[5];
@@ -139,10 +138,9 @@ void main() {
     pkt_size = ipv4_packet_format(pkt_ipv4, 0x11, 0xc0a80040, 0xc0a80040, pkt_udp, pkt_size);
     eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt_ipv4, pkt_size);
     cnew = read_cycle();
+
     if ((cnew > (cold + CPU_FREQ)) & ((cold < (cold + CPU_FREQ)) | ((cold > (cold + CPU_FREQ)) & (cnew < cold)))) {
       cold = cold + CPU_FREQ;
-//    if ((cnew > (cold + 500)) & ((cold < (cold + 500)) | ((cold > (cold + 500)) & (cnew < cold)))) {
-//      cold = cold + 500;
 
       if (second == 59) {
         second = 0;
@@ -170,75 +168,115 @@ void main() {
       seg7[6] = day % 10;
       seg7[7] = day / 10;
 
-//      SCRATCH->REG[0] ^= 0x1;
-//      SCRATCH->REG[1] = second;
-//      SCRATCH->REG[2] = minute;
-//      SCRATCH->REG[3] = seg7[0];
-//      SCRATCH->REG[4] = seg7[1];
-//      SCRATCH->REG[5] = seg7[2];
-//      SCRATCH->REG[6] = (seg7[0] << 0);
-//      SCRATCH->REG[7] = (seg7[3] << 24) | (seg7[2] << 16) | (seg7[1] << 8) | (seg7[0] << 0);
+      switch(mode) {
+        case MODE_TIME:
+          scan7s_write_c0_3_u32(SCAN7S0, (seg7[3] << 24) | (seg7[2] << 16) | (seg7[1] << 8) | (seg7[0] << 0));
+          scan7s_write_c4_7_u32(SCAN7S0, (seg7[7] << 24) | (seg7[6] << 16) | (seg7[5] << 8) | (seg7[4] << 0));
+          break;
+        case MODE_TEMP:
+          temp_float = (((measure[1] & 0x40) >> 6) * 500) + (((measure[1] & 0x20) >> 5) * 250) + (((measure[1] & 0x10) >> 4) * 125);
+          temp_int = ((measure[0] & 0x7f) << 1) | ((measure[1] & 0x80) >> 7);
+          temp_sign = ((measure[0] & 0x80) >> 7);
+          seg7[0] = 0x0c;
+          seg7[1] = 0x3e;
+          seg7[2] = (temp_float % 100) / 10;
+          seg7[3] = temp_float / 100;
+          seg7[4] = (temp_int % 10) + 128;
+          seg7[5] = temp_int / 10;
+          if (temp_sign) {
+            seg7[6] = 0x40;
+          } else {
+            seg7[6] = 0x3e;
+          }          
+          seg7[7] = 0x3f;
 
-      scan7s_write_c0_3_u32(SCAN7S0, (seg7[3] << 24) | (seg7[2] << 16) | (seg7[1] << 8) | (seg7[0] << 0));
-      scan7s_write_c4_7_u32(SCAN7S0, (seg7[7] << 24) | (seg7[6] << 16) | (seg7[5] << 8) | (seg7[4] << 0));
-//      *(((volatile uint32_t *) SCAN7S0->CONV) + 0) = (seg7[3] << 24) | (seg7[2] << 16) | (seg7[1] << 8) | (seg7[0] << 0);
-//      *(((volatile uint32_t *) SCAN7S0->CONV) + 1) = (seg7[7] << 24) | (seg7[6] << 16) | (seg7[5] << 8) | (seg7[4] << 0);
+          scan7s_write_c0_3_u32(SCAN7S0, (seg7[3] << 24) | (seg7[2] << 16) | (seg7[1] << 8) | (seg7[0] << 0));
+          scan7s_write_c4_7_u32(SCAN7S0, (seg7[7] << 24) | (seg7[6] << 16) | (seg7[5] << 8) | (seg7[4] << 0));
+          break;
+        default:
+          scan7s_write_c0_3_u32(SCAN7S0, 0x00000000);
+          scan7s_write_c4_7_u32(SCAN7S0, 0x00000000);
+      }
     }
 
-    if ((GPIO_BTN->REG & (1 << PIN_BTN0)) && !btn[0]) {
-      btn[0] = 1;
-      if (second == 59) {
-        second = 0;
-      } else {
-        second = second + 1;
-      }   
-      seg7[0] = second % 10;
-      seg7[1] = second / 10;
-      scan7s_write_c0_3_u32(SCAN7S0, (seg7[3] << 24) | (seg7[2] << 16) | (seg7[1] << 8) | (seg7[0] << 0));
-    } else if (!(GPIO_BTN->REG & (1 << PIN_BTN0))) {
-      btn[0] = 0;
-    }
-
-    if ((GPIO_BTN->REG & (1 << PIN_BTN1)) && !btn[1]) {
+    if (gpio_pin_read(GPIO_BTN, PIN_BTN1) && !btn[1]) {
       btn[1] = 1;
-      if (minute == 59) {
-        minute = 0;
-      } else {
-        minute = minute + 1;
-      }   
-      seg7[2] = minute % 10;
-      seg7[3] = minute / 10;
-      scan7s_write_c0_3_u32(SCAN7S0, (seg7[3] << 24) | (seg7[2] << 16) | (seg7[1] << 8) | (seg7[0] << 0));
-    } else if (!(GPIO_BTN->REG & (1 << PIN_BTN1))) {
+      if (mode == MODE_TIME) {
+        if (second == 59) {
+          second = 0;
+        } else {
+          second = second + 1;
+        }   
+        seg7[0] = second % 10;
+        seg7[1] = second / 10;
+        scan7s_write_c0_3_u32(SCAN7S0, (seg7[3] << 24) | (seg7[2] << 16) | (seg7[1] << 8) | (seg7[0] << 0));
+      }
+    } else if (!gpio_pin_read(GPIO_BTN, PIN_BTN1)) {
       btn[1] = 0;
     }
 
-    if ((GPIO_BTN->REG & (1 << PIN_BTN2)) && !btn[2]) {
+    if (gpio_pin_read(GPIO_BTN, PIN_BTN2) && !btn[2]) {
       btn[2] = 1;
-      if (hour == 23) {
-        hour = 0;
-      } else {
-        hour = hour + 1;
-      }   
-      seg7[4] = hour % 10;
-      seg7[5] = hour / 10;
-      scan7s_write_c4_7_u32(SCAN7S0, (seg7[7] << 24) | (seg7[6] << 16) | (seg7[5] << 8) | (seg7[4] << 0));
-    } else if (!(GPIO_BTN->REG & (1 << PIN_BTN2))) {
+      if (mode == MODE_TIME) {
+        if (minute == 59) {
+          minute = 0;
+        } else {
+          minute = minute + 1;
+        } 
+        seg7[2] = minute % 10;
+        seg7[3] = minute / 10;
+        scan7s_write_c0_3_u32(SCAN7S0, (seg7[3] << 24) | (seg7[2] << 16) | (seg7[1] << 8) | (seg7[0] << 0));  
+      }
+    } else if (!gpio_pin_read(GPIO_BTN, PIN_BTN2)) {
       btn[2] = 0;
     }
 
-    if ((GPIO_BTN->REG & (1 << PIN_BTN3)) && !btn[3]) {
+    if (gpio_pin_read(GPIO_BTN, PIN_BTN3) && !btn[3]) {
       btn[3] = 1;
-      if (day == 99) {
-        day = 0;
-      } else {
-        day = day + 1;
-      }   
-      seg7[6] = day % 10;
-      seg7[7] = day / 10;
-      scan7s_write_c4_7_u32(SCAN7S0, (seg7[7] << 24) | (seg7[6] << 16) | (seg7[5] << 8) | (seg7[4] << 0));
-    } else if (!(GPIO_BTN->REG & (1 << PIN_BTN3))) {
+      if (mode == MODE_TIME) {
+        if (hour == 23) {
+          hour = 0;
+        } else {
+          hour = hour + 1;
+        }   
+        seg7[4] = hour % 10;
+        seg7[5] = hour / 10;
+        scan7s_write_c4_7_u32(SCAN7S0, (seg7[7] << 24) | (seg7[6] << 16) | (seg7[5] << 8) | (seg7[4] << 0));
+      }
+    } else if (!gpio_pin_read(GPIO_BTN, PIN_BTN3)) {
       btn[3] = 0;
+    }
+
+    if (gpio_pin_read(GPIO_BTN, PIN_BTN4) && !btn[4]) {
+      btn[4] = 1;
+      if (mode == MODE_TIME) {
+        if (day == 99) {
+          day = 0;
+        } else {
+          day = day + 1;
+        }   
+        seg7[6] = day % 10;
+        seg7[7] = day / 10;
+        scan7s_write_c4_7_u32(SCAN7S0, (seg7[7] << 24) | (seg7[6] << 16) | (seg7[5] << 8) | (seg7[4] << 0));
+      }
+    } else if (!gpio_pin_read(GPIO_BTN, PIN_BTN4)) {
+      btn[4] = 0;
+    }
+
+    if (gpio_pin_read(GPIO_BTN, PIN_BTN0) && !btn[0]) {
+      btn[0] = 1;
+      switch(mode) {
+        case MODE_TIME:
+          mode = MODE_TEMP;
+          break;
+        case MODE_TEMP:
+          mode = MODE_TIME;
+          break;
+        default:
+          mode = MODE_TIME;
+      }
+    } else if (!gpio_pin_read(GPIO_BTN, PIN_BTN0)) {
+      btn[0] = 0;
     }
   }
 
