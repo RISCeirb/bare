@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-04-05 09:00:38 pm
+ * Last Modified: 2024-04-17 06:21:11 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -114,6 +114,11 @@ uint32_t ntp_packet_format(uint8_t* packet, uint8_t li, uint8_t vn, uint8_t mode
   return plen;
 }
 
+uint8_t pkt_test[16] = {
+  0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
+  0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f
+};
+
 void main() {  
   uart_config(UART0, 1, 1, 1, 1, 0, UART_BAUD_230400);
   
@@ -122,42 +127,59 @@ void main() {
 
   while(!uart_status_idle(UART0));
 
-  // Sensor config
-  uint8_t error;
-  uint8_t measure[12];
-  adt7420_init(I2C0, 0x3);
+  eth_mac_config(ETH_MAC0, FORMAT_RMII, 0x00183e046be8);
+  eth_mac_tx_config(ETH_MAC0, true, false, 0x00);
 
-  // ETH config
-  eth_mac_init(ETH_MAC0, 0x000000183e046be8, ETH_FORMAT_DEFAULT);
-
-  while(1) {    
-    error = adt7420_read_temperature(I2C0, 0x3, (measure + 0));
-    if (error) {
-      dbg_uart_msg(UART0, "ERROR ADT", 9);
-    }
-    dbg_uart_msg(UART0, "NEW TEMP ADT:", 13);
-    dbg_uart_mem_hex(UART0, (measure + 0), 2);
-
-    uint32_t pkt_size = 0;
-
-    // ETH: send temperature
-    pkt_size = udp_ipv4_packet_format(pkt_udp, IPV4_SRC, IPV4_SRC, 1995, 1810, measure, 2);
-    pkt_size = ipv4_packet_format(pkt_ipv4, 0x11, IPV4_SRC, IPV4_SRC, pkt_udp, pkt_size);
-    eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt_ipv4, pkt_size);
-
-    // ETH: NTP request
-    pkt_size = ntp_packet_format(pkt_ntp, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, 0x00000000, NULL);
-//    dbg_uart_mem_hex(UART0, pkt_ntp, pkt_size);
-    pkt_size = udp_ipv4_packet_format(pkt_udp, IPV4_SRC, IPV4_DST, 123, 123, pkt_ntp, pkt_size);
-//    dbg_uart_mem_hex(UART0, pkt_udp, pkt_size);
-    pkt_size = ipv4_packet_format(pkt_ipv4, 0x11, IPV4_SRC, IPV4_DST, pkt_udp, pkt_size);
-//    dbg_uart_mem_hex(UART0, pkt_ipv4, pkt_size);
-
-    eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt_ipv4, pkt_size);
-    dbg_uart_msg(UART0, "END ETH", 7);
+  while(1) {
+//    eth_mac_tx_buf_frame(ETH_MAC0, 0, 0, 0xffffffffffff, ETHERTYPE_IPV4, pkt_test, 10);
+//    eth_mac_tx_buf_frame(ETH_MAC0, 0, 0, 0xffffffffffff, 46, pkt_test, 10);
 
 
-
+     uint32_t pkt_size = 0;
+     pkt_size = ipv4_packet_format(pkt_ipv4, 0x11, IPV4_SRC, IPV4_SRC, pkt_test, 10);
+     eth_mac_tx_buf_frame(ETH_MAC0, 0, 0, 0x0000ffffffffffff, ETHERTYPE_IPV4, pkt_ipv4, pkt_size);
+//     eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt_ipv4, pkt_size);
     wait_cycle(CPU_FREQ);
   }
+  
+  
+
+//  // Sensor config
+//   uint8_t error;
+//   uint8_t measure[12];
+//   adt7420_init(I2C0, 0x3);
+// 
+//   // ETH config
+//   eth_mac_init(ETH_MAC0, 0x000000183e046be8, ETH_FORMAT_DEFAULT);
+// 
+//   while(1) {    
+//     error = adt7420_read_temperature(I2C0, 0x3, (measure + 0));
+//     if (error) {
+//       dbg_uart_msg(UART0, "ERROR ADT", 9);
+//     }
+//     dbg_uart_msg(UART0, "NEW TEMP ADT:", 13);
+//     dbg_uart_mem_hex(UART0, (measure + 0), 2);
+// 
+//     uint32_t pkt_size = 0;
+// 
+//     // ETH: send temperature
+//     pkt_size = udp_ipv4_packet_format(pkt_udp, IPV4_SRC, IPV4_SRC, 1995, 1810, measure, 2);
+//     pkt_size = ipv4_packet_format(pkt_ipv4, 0x11, IPV4_SRC, IPV4_SRC, pkt_udp, pkt_size);
+//     eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt_ipv4, pkt_size);
+// 
+//     // ETH: NTP request
+//     pkt_size = ntp_packet_format(pkt_ntp, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, 0x00000000, NULL);
+// //    dbg_uart_mem_hex(UART0, pkt_ntp, pkt_size);
+//     pkt_size = udp_ipv4_packet_format(pkt_udp, IPV4_SRC, IPV4_DST, 123, 123, pkt_ntp, pkt_size);
+// //    dbg_uart_mem_hex(UART0, pkt_udp, pkt_size);
+//     pkt_size = ipv4_packet_format(pkt_ipv4, 0x11, IPV4_SRC, IPV4_DST, pkt_udp, pkt_size);
+// //    dbg_uart_mem_hex(UART0, pkt_ipv4, pkt_size);
+// 
+//     eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt_ipv4, pkt_size);
+//     dbg_uart_msg(UART0, "END ETH", 7);
+// 
+// 
+// 
+//     wait_cycle(CPU_FREQ);
+//   }
 }
