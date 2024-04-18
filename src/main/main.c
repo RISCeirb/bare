@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-04-17 06:21:11 pm
+ * Last Modified: 2024-04-18 02:00:59 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -127,7 +127,12 @@ void main() {
 
   while(!uart_status_idle(UART0));
 
-  eth_mac_config(ETH_MAC0, FORMAT_RMII, 0x00183e046be8);
+#if defined(BOARD_GENESYS_2)
+  eth_mac_config(ETH_MAC0, FORMAT_RGMII, SPEED_M100, 0x00183e01e61a); 
+//  eth_mac_config(ETH_MAC0, FORMAT_RGMII, SPEED_M100, 0x00183e046be8);
+#else 
+  eth_mac_config(ETH_MAC0, FORMAT_RMII, SPEED_M100, 0x00183e046be8);
+#endif
   eth_mac_tx_config(ETH_MAC0, true, false, 0x00);
 
   while(1) {
@@ -139,7 +144,10 @@ void main() {
      pkt_size = ipv4_packet_format(pkt_ipv4, 0x11, IPV4_SRC, IPV4_SRC, pkt_test, 10);
      eth_mac_tx_buf_frame(ETH_MAC0, 0, 0, 0x0000ffffffffffff, ETHERTYPE_IPV4, pkt_ipv4, pkt_size);
 //     eth_mac_tx_frame(ETH_MAC0, 1, 0x0000ffffffffffff, 0x0800, pkt_ipv4, pkt_size);
+
+    gpio_pin_inv(GPIO_LED, PIN_LED0);
     wait_cycle(CPU_FREQ);
+    gpio_pin_inv(GPIO_LED, PIN_LED1);
   }
   
   
