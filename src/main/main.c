@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-04-18 02:00:59 pm
+ * Last Modified: 2024-04-19 05:39:15 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -148,6 +148,10 @@ void main() {
     gpio_pin_inv(GPIO_LED, PIN_LED0);
     wait_cycle(CPU_FREQ);
     gpio_pin_inv(GPIO_LED, PIN_LED1);
+#if defined(BOARD_GENESYS_2)
+    gpio_pin_inv(GPIO_LED, PIN_LED2);
+    gpio_pin_inv(GPIO_LED, PIN_LED7);
+#endif
   }
   
   
