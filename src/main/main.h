@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-04-05 09:00:44 pm
+ * Last Modified: 2024-04-24 06:02:32 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -34,8 +34,11 @@
 #define MODE_TIME   0
 #define MODE_TEMP   1
 
-#define IPV4_SRC  0xc0a80140 
-#define IPV4_DST  0xc0a80110 
+#define MAC_BROAD           0x0000ffffffffffff
+#define MAC_GENESYS_2       0x000000183e01e61a
+#define MAC_NEXYS_A7_100T   0x000000183e046be8
+#define IPV4_SRC            0xc0a80140 
+#define IPV4_DST            0xc0a80110 
 
 // ******************************
 //        EXTERNAL VARIABLE
