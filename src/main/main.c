@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-05-29 08:45:08 am
+ * Last Modified: 2024-05-29 08:45:50 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -125,6 +125,8 @@ uint8_t pkt_test[512] = {
 };
 
 void main() {  
+
+
   uart_config(UART0, 1, 1, 1, 1, 0, UART_BAUD_230400);
   
   uart_send_array(UART0, "\nStart bare-metal software ...\n", 31);
