@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-05-23 02:46:05 pm
+ * Last Modified: 2024-05-29 08:45:08 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -117,11 +117,6 @@ uint32_t ntp_packet_format(uint8_t* packet, uint8_t li, uint8_t vn, uint8_t mode
 //uint8_t pkt_test[16] = {
 //  0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
 //  0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f
-//};
-
-//uint8_t pkt_test[512] = {
-//  'O', 'U', 'A', 'I', 'R', 'I', 'D', 'I', 'O', 'T', ' ', 'A', 'U', ' ', 'B', 'O', 'U', 'L', 'O', 'T', '!', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ',
-//  'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x'
 //};
 
 uint8_t pkt_test[512] = {
