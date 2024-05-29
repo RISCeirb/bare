@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-04-27 07:46:58 pm
+ * Last Modified: 2024-05-23 02:46:05 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -119,8 +119,13 @@ uint32_t ntp_packet_format(uint8_t* packet, uint8_t li, uint8_t vn, uint8_t mode
 //  0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f
 //};
 
+//uint8_t pkt_test[512] = {
+//  'O', 'U', 'A', 'I', 'R', 'I', 'D', 'I', 'O', 'T', ' ', 'A', 'U', ' ', 'B', 'O', 'U', 'L', 'O', 'T', '!', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ',
+//  'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x'
+//};
+
 uint8_t pkt_test[512] = {
-  'O', 'U', 'A', 'I', 'R', 'I', 'D', 'I', 'O', 'T', ' ', 'A', 'U', ' ', 'B', 'O', 'U', 'L', 'O', 'T', '!', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ',
+  'x', 'A', 'x', 'B', 'x', 'C', 'x', 'D', 'x', 'E', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'Y', 'x', 'x',
   'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x'
 };
 
