@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-06-05 02:58:27 pm
+ * Last Modified: 2024-06-05 05:18:19 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -22,6 +22,10 @@ void main() {
   uart_config(UART_MAIN, 1, 1, 1, 1, 0, UART_BAUD_230400);  
   uart_tx_array(UART_MAIN, "\nStart bare-metal software ...\n", 31);
   __uart_tx_wait_idle(UART_MAIN); 
+
+  scan7s_config(SCAN7S0, 0xff, 0, 0, 1, 2000);
+  __scan7s_write_c0_3_u32(SCAN7S0, 0x00000000);
+  __scan7s_write_c4_7_u32(SCAN7S0, 0x00000000);
 
   gpio_pin_rst(GPIO_LED0,   GPIO_PIN_LED0);
   gpio_pin_rst(GPIO_LED1,   GPIO_PIN_LED1);
