@@ -3,11 +3,11 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2023-03-31 03:04:30 pm
+ * Last Modified: 2024-06-03 01:31:45 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
- * Copyright (c) 2023 HerdWare
+ * Copyright (c) 2024 HerdWare
  * -----
  * Description: 
  */
@@ -16,10 +16,8 @@
 #ifndef INIT_H 
 #define INIT_H
 
-
 #include <stdint.h>
-#include "isa.h"
-
+#include "hw.h"
 
 // ******************************
 //             MACRO
