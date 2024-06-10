@@ -41,7 +41,8 @@ lib-herd: build-dir
 
 elf: lib-herd
 	${CC} ${CFLAGS} -c ${LIB_HERD_PATH}/src/board/${BOARD_CFG}/start.S -o ${OBJ_DIR}/start.o
-	${CC} ${CFLAGS} -c src/main/init.c -o ${OBJ_DIR}/init.o
+	${CC} ${CFLAGS} -c ${LIB_HERD_PATH}/src/board/${BOARD_CFG}/init.c -o ${OBJ_DIR}/init.o
+#	${CC} ${CFLAGS} -c src/main/init.c -o ${OBJ_DIR}/init.o
 	${CC} ${CFLAGS} -c src/main/main.c -o ${OBJ_DIR}/main.o
 	${LD} ${LDFLAGS} ${OBJ_DIR}/*.o -o ${ELF_DIR}/${TOP_NAME}.elf ${LDLIB}
 
