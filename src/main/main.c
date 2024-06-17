@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-06-13 12:07:52 pm
+ * Last Modified: 2024-06-16 04:47:54 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -15,10 +15,17 @@
 
 #include "main.h"
 
+uint8_t pkt_test[512] = {
+  'x', 'A', 'x', 'B', 'x', 'C', 'x', 'D', 'x', 'E', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'Y', 'x', 'x',
+  'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x'
+};
+
+
 void main() {  
   uart_config(UART_MAIN, 1, 1, 1, 1, 0, UART_BAUD_230400);  
   uart_tx_array(UART_MAIN, "\nStart bare-metal software ...\n", 31);
   __uart_tx_wait_idle(UART_MAIN); 
+
   
   D32_0->DOUT = 0x55;
 
@@ -27,6 +34,14 @@ void main() {
   __scan7s_write_c0_3_u32(SCAN7S0, 0x00000000);
   __scan7s_write_c4_7_u32(SCAN7S0, 0x00000000);
 #endif
+
+
+  dbg_uart_string(UART_MAIN, "Ethernet MAC 0: Initialize ...", false);
+//  eth_mac_init(ETH_MAC0, true, FORMAT_RMII, SPEED_M100, MAC_ADDR, 24);
+  eth_mac_init(ETH_MAC0, false, FORMAT_RMII, SPEED_M100, MAC_ADDR, 24);
+  eth_mac_rx_init(ETH_MAC0, true, false, true, false, false, true);
+  eth_mac_tx_init(ETH_MAC0, true, false, 0x00);
+  dbg_uart_string(UART_MAIN, "Ethernet MAC 0: Done.", false);
 
   gpio_pin_set(GPIO_LED0,   GPIO_PIN_LED0);
   gpio_pin_rst(GPIO_LED1,   GPIO_PIN_LED1);
@@ -45,6 +60,8 @@ void main() {
   uint8_t btn1_state = 0;
 
   while (1) {
+    eth_mac_tx_buf_write_frame(ETH_MAC0, 0, 0, MAC_BROAD, ETHERTYPE_IPV4, pkt_test, 8);
+
 #if (GPIO_NBTN >= 2)
     if (gpio_pin_read(GPIO_BTN0, GPIO_PIN_BTN0)) {
       btn1_state = 0;

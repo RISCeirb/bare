@@ -14,12 +14,13 @@ LST_DIR = ${PRJ_DIR}/lst/${BOARD_CFG}/${HW_CFG}
 LIB_HERD_PATH = ../lib-herd
 LIB_HERD_INCLUDE += -I${LIB_HERD_PATH}/src/board/
 LIB_HERD_INCLUDE += -I${LIB_HERD_PATH}/src/hw/
+LIB_HERD_INCLUDE += -I${LIB_HERD_PATH}/src/
 
 CC = ${TOOLCHAIN}-gcc
 AR = ${TOOLCHAIN}-ar
 LD = ${TOOLCHAIN}-gcc
 CFLAGS = -O3 -nostartfiles -fstrict-volatile-bitfields -ffunction-sections -fdata-sections 
-CFLAGS += -Woverflow 
+CFLAGS += -Woverflow
 CFLAGS += -DHW_${HW_CFG} -DBOARD_${BOARD_CFG} ${LIB_HERD_INCLUDE}
 LDFLAGS = -nostartfiles -T ${LIB_HERD_PATH}/src/board/${BOARD_CFG}/script.ld -L${LIB_DIR}
 LDLIB = -l:lib-herd.a
