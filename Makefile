@@ -1,7 +1,7 @@
 PRJ_DIR = $(shell pwd)
 TOP_NAME = bare
 
-TOOLCHAIN = ${TOOLCHAIN_MAIN}
+TOOLCHAIN = ${HERD_TOOLCHAIN}
 BOARD_CFG = SIM
 HW_CFG = WAESP32AU1V010
 
@@ -12,7 +12,7 @@ HEX_DIR = ${PRJ_DIR}/hex/${BOARD_CFG}/${HW_CFG}
 LST_DIR = ${PRJ_DIR}/lst/${BOARD_CFG}/${HW_CFG}
 
 LIB_HERD_PATH = ../lib-herd
-LIB_HERD_INCLUDE += -I${LIB_HERD_PATH}/src/board/
+LIB_HERD_INCLUDE += -I${LIB_HERD_PATH}/src/boards/
 LIB_HERD_INCLUDE += -I${LIB_HERD_PATH}/src/hw/
 LIB_HERD_INCLUDE += -I${LIB_HERD_PATH}/src/
 
@@ -22,13 +22,13 @@ LD = ${TOOLCHAIN}-gcc
 CFLAGS = -O3 -nostartfiles -fstrict-volatile-bitfields -ffunction-sections -fdata-sections 
 CFLAGS += -Woverflow
 CFLAGS += -DHW_${HW_CFG} -DBOARD_${BOARD_CFG} ${LIB_HERD_INCLUDE}
-LDFLAGS = -nostartfiles -T ${LIB_HERD_PATH}/src/board/${BOARD_CFG}/script.ld -L${LIB_DIR}
+LDFLAGS = -nostartfiles -T ${LIB_HERD_PATH}/src/boards/${BOARD_CFG}/script.ld -L${LIB_DIR}
 LDLIB = -l:lib-herd.a
 ELF2HEX = ${HERD_SCRIPTS}/elf2hex.py
 
 export PRJ_DIR TOOLCHAIN BOARD_CFG HW_CFG CC AR CFLAGS ELF2HEX
 
-include ${LIB_HERD_PATH}/src/board/${BOARD_CFG}/Makefile.in
+include ${LIB_HERD_PATH}/src/boards/${BOARD_CFG}/Makefile.in
 include ${LIB_HERD_PATH}/src/hw/${HW_CFG}/Makefile.in
 
 all: elf
@@ -41,8 +41,8 @@ lib-herd: build-dir
 	cp ${LIB_HERD_PATH}/lib/${BOARD_CFG}/${HW_CFG}/lib-herd.a ${LIB_DIR}
 
 elf: lib-herd
-	${CC} ${CFLAGS} -c ${LIB_HERD_PATH}/src/board/${BOARD_CFG}/start.S -o ${OBJ_DIR}/start.o
-	${CC} ${CFLAGS} -c ${LIB_HERD_PATH}/src/board/${BOARD_CFG}/init.c -o ${OBJ_DIR}/init.o
+	${CC} ${CFLAGS} -c ${LIB_HERD_PATH}/src/boards/${BOARD_CFG}/start.S -o ${OBJ_DIR}/start.o
+	${CC} ${CFLAGS} -c ${LIB_HERD_PATH}/src/boards/${BOARD_CFG}/init.c -o ${OBJ_DIR}/init.o
 #	${CC} ${CFLAGS} -c src/main/init.c -o ${OBJ_DIR}/init.o
 	${CC} ${CFLAGS} -c src/main/main.c -o ${OBJ_DIR}/main.o
 	${LD} ${LDFLAGS} ${OBJ_DIR}/*.o -o ${ELF_DIR}/${TOP_NAME}.elf ${LDLIB}
