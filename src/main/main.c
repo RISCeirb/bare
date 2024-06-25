@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-06-16 04:47:54 pm
+ * Last Modified: 2024-06-25 09:17:51 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -43,17 +43,17 @@ void main() {
   eth_mac_tx_init(ETH_MAC0, true, false, 0x00);
   dbg_uart_string(UART_MAIN, "Ethernet MAC 0: Done.", false);
 
-  gpio_pin_set(GPIO_LED0,   GPIO_PIN_LED0);
-  gpio_pin_rst(GPIO_LED1,   GPIO_PIN_LED1);
+  gpio_pin_set(GPIO_LED0, GPIO_PIN_LED0);
+  gpio_pin_rst(GPIO_LED1, GPIO_PIN_LED1);
 #if (GPIO_LED_N >= 4)
-  gpio_pin_rst(GPIO_LED2,   GPIO_PIN_LED2);
-  gpio_pin_rst(GPIO_LED3,   GPIO_PIN_LED3);
+  gpio_pin_rst(GPIO_LED2, GPIO_PIN_LED2);
+  gpio_pin_rst(GPIO_LED3, GPIO_PIN_LED3);
 #endif
 #if (GPIO_LED_N >= 8 )
-  gpio_pin_rst(GPIO_LED4,   GPIO_PIN_LED4);
-  gpio_pin_rst(GPIO_LED5,   GPIO_PIN_LED5);
-  gpio_pin_rst(GPIO_LED6,   GPIO_PIN_LED6);
-  gpio_pin_rst(GPIO_LED7,   GPIO_PIN_LED7);
+  gpio_pin_rst(GPIO_LED4, GPIO_PIN_LED4);
+  gpio_pin_rst(GPIO_LED5, GPIO_PIN_LED5);
+  gpio_pin_rst(GPIO_LED6, GPIO_PIN_LED6);
+  gpio_pin_rst(GPIO_LED7, GPIO_PIN_LED7);
 #endif
 
   uint8_t btn0_state = 0;
@@ -62,29 +62,29 @@ void main() {
   while (1) {
     eth_mac_tx_buf_write_frame(ETH_MAC0, 0, 0, MAC_BROAD, ETHERTYPE_IPV4, pkt_test, 8);
 
-#if (GPIO_NBTN >= 2)
+#if (GPIO_BTN_N >= 2)
     if (gpio_pin_read(GPIO_BTN0, GPIO_PIN_BTN0)) {
       btn1_state = 0;
-      gpio_pin_rst(GPIO_LED1,   GPIO_PIN_LED1);
+      gpio_pin_rst(GPIO_LED1, GPIO_PIN_LED1);
 
       if (!btn0_state) {
-        gpio_pin_set(GPIO_LED0,   GPIO_PIN_LED0);
+        gpio_pin_set(GPIO_LED0, GPIO_PIN_LED0);
         uart_tx_array(UART_MAIN, "BTN0 pushed !\n", 14);
       }
       btn0_state = 1;
     } else {
       btn0_state = 0;
-      gpio_pin_rst(GPIO_LED0,   GPIO_PIN_LED0);
+      gpio_pin_rst(GPIO_LED0, GPIO_PIN_LED0);
 
       if (gpio_pin_read(GPIO_BTN1, GPIO_PIN_BTN1)) {
         if (!btn1_state) {
-          gpio_pin_set(GPIO_LED1,   GPIO_PIN_LED1);
+          gpio_pin_set(GPIO_LED1, GPIO_PIN_LED1);
           uart_tx_array(UART_MAIN, "BTN1 pushed !\n", 14);
         }
         btn1_state = 1;
       } else {
         btn1_state = 0;
-        gpio_pin_rst(GPIO_LED1,   GPIO_PIN_LED1);
+        gpio_pin_rst(GPIO_LED1, GPIO_PIN_LED1);
       }
     }
 #endif
