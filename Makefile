@@ -32,9 +32,9 @@ include ${LIB_HERD_PATH}/src/boards/${BOARD_CFG}/Makefile.in
 include ${LIB_HERD_PATH}/src/hw/${HW_CFG}/Makefile.in
 
 all: elf
-	make hex-boot TOP_NAME=${TOP_NAME}
-	make hex-irom TOP_NAME=${TOP_NAME}
-	make elf-lst TOP_NAME=${TOP_NAME}
+	make hex-boot TOP_NAME=${TOP_NAME}_${SW_CFG}
+	make hex-irom TOP_NAME=${TOP_NAME}_${SW_CFG}
+	make elf-lst TOP_NAME=${TOP_NAME}_${SW_CFG}
 
 lib-herd: build-dir
 	make -C ${LIB_HERD_PATH} all
@@ -45,7 +45,7 @@ elf: lib-herd
 	${CC} ${CFLAGS} -c ${LIB_HERD_PATH}/src/boards/${BOARD_CFG}/init.c -o ${OBJ_DIR}/init.o
 #	${CC} ${CFLAGS} -c src/main/init.c -o ${OBJ_DIR}/init.o
 	${CC} ${CFLAGS} -c src/main/main.c -o ${OBJ_DIR}/main.o
-	${LD} ${LDFLAGS} ${OBJ_DIR}/*.o -o ${ELF_DIR}/${TOP_NAME}.elf ${LDLIB}
+	${LD} ${LDFLAGS} ${OBJ_DIR}/*.o -o ${ELF_DIR}/${TOP_NAME}_${SW_CFG}.elf ${LDLIB}
 
 build-dir:
 	mkdir -p ${LIB_DIR}
