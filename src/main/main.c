@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-06-25 09:17:51 pm
+ * Last Modified: 2024-06-26 05:08:21 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -26,7 +26,6 @@ void main() {
   uart_tx_array(UART_MAIN, "\nStart bare-metal software ...\n", 31);
   __uart_tx_wait_idle(UART_MAIN); 
 
-  
   D32_0->DOUT = 0x55;
 
 #if (SCAN7S_N > 0)
@@ -64,28 +63,28 @@ void main() {
 
 #if (GPIO_BTN_N >= 2)
     if (gpio_pin_read(GPIO_BTN0, GPIO_PIN_BTN0)) {
-      btn1_state = 0;
       gpio_pin_rst(GPIO_LED1, GPIO_PIN_LED1);
 
       if (!btn0_state) {
-        gpio_pin_set(GPIO_LED0, GPIO_PIN_LED0);
+        gpio_pin_inv(GPIO_LED0, GPIO_PIN_LED0);
         uart_tx_array(UART_MAIN, "BTN0 pushed !\n", 14);
       }
+
       btn0_state = 1;
-    } else {
-      btn0_state = 0;
+      btn1_state = 0;
+    } else if (gpio_pin_read(GPIO_BTN1, GPIO_PIN_BTN1)) {
       gpio_pin_rst(GPIO_LED0, GPIO_PIN_LED0);
 
-      if (gpio_pin_read(GPIO_BTN1, GPIO_PIN_BTN1)) {
-        if (!btn1_state) {
-          gpio_pin_set(GPIO_LED1, GPIO_PIN_LED1);
-          uart_tx_array(UART_MAIN, "BTN1 pushed !\n", 14);
-        }
-        btn1_state = 1;
-      } else {
-        btn1_state = 0;
-        gpio_pin_rst(GPIO_LED1, GPIO_PIN_LED1);
+      if (!btn1_state) {
+        gpio_pin_inv(GPIO_LED1, GPIO_PIN_LED1);
+        uart_tx_array(UART_MAIN, "BTN1 pushed !\n", 14);
       }
+
+      btn0_state = 0;
+      btn1_state = 1;
+    } else {
+      btn0_state = 0;
+      btn1_state = 0;
     }
 #endif
   }
