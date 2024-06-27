@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-06-26 05:08:21 pm
+ * Last Modified: 2024-06-27 09:52:19 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -59,7 +59,6 @@ void main() {
   uint8_t btn1_state = 0;
 
   while (1) {
-    eth_mac_tx_buf_write_frame(ETH_MAC0, 0, 0, MAC_BROAD, ETHERTYPE_IPV4, pkt_test, 8);
 
 #if (GPIO_BTN_N >= 2)
     if (gpio_pin_read(GPIO_BTN0, GPIO_PIN_BTN0)) {
@@ -87,5 +86,7 @@ void main() {
       btn1_state = 0;
     }
 #endif
+//    eth_mac_tx_buf_write_frame(ETH_MAC0, 0, 0, MAC_BROAD, ETHERTYPE_IPV4, pkt_test, 8);
+//    wait_cycle(CPU_FREQ * 5);
   }
 }
