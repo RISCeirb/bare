@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-06-26 05:08:21 pm
+ * Last Modified: 2024-06-27 02:09:55 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -26,7 +26,9 @@ void main() {
   uart_tx_array(UART_MAIN, "\nStart bare-metal software ...\n", 31);
   __uart_tx_wait_idle(UART_MAIN); 
 
+#if (D32_N > 0)
   D32_0->DOUT = 0x55;
+#endif
 
 #if (SCAN7S_N > 0)
   scan7s_config(SCAN7S0, 0xff, 0, 0, 1, 2000);
@@ -36,14 +38,18 @@ void main() {
 
 
   dbg_uart_string(UART_MAIN, "Ethernet MAC 0: Initialize ...", false);
+#if (ETH_MAC_N > 0)
 //  eth_mac_init(ETH_MAC0, true, FORMAT_RMII, SPEED_M100, MAC_ADDR, 24);
   eth_mac_init(ETH_MAC0, false, FORMAT_RMII, SPEED_M100, MAC_ADDR, 24);
   eth_mac_rx_init(ETH_MAC0, true, false, true, false, false, true);
   eth_mac_tx_init(ETH_MAC0, true, false, 0x00);
+#endif
   dbg_uart_string(UART_MAIN, "Ethernet MAC 0: Done.", false);
 
+#if (GPIO_LED_N >= 2)
   gpio_pin_set(GPIO_LED0, GPIO_PIN_LED0);
   gpio_pin_rst(GPIO_LED1, GPIO_PIN_LED1);
+#endif
 #if (GPIO_LED_N >= 4)
   gpio_pin_rst(GPIO_LED2, GPIO_PIN_LED2);
   gpio_pin_rst(GPIO_LED3, GPIO_PIN_LED3);
@@ -59,7 +65,6 @@ void main() {
   uint8_t btn1_state = 0;
 
   while (1) {
-    eth_mac_tx_buf_write_frame(ETH_MAC0, 0, 0, MAC_BROAD, ETHERTYPE_IPV4, pkt_test, 8);
 
 #if (GPIO_BTN_N >= 2)
     if (gpio_pin_read(GPIO_BTN0, GPIO_PIN_BTN0)) {
@@ -87,5 +92,9 @@ void main() {
       btn1_state = 0;
     }
 #endif
+//#if (ETH_MAC_N > 0)
+//    eth_mac_tx_buf_write_frame(ETH_MAC0, 0, 0, MAC_BROAD, ETHERTYPE_IPV4, pkt_test, 8);
+//    wait_cycle(CPU_FREQ * 5);
+//#endif
   }
 }
