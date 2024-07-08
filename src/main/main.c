@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-08 02:53:15 pm
+ * Last Modified: 2024-07-08 06:35:56 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -71,7 +71,25 @@ void main() {
 
     MIG_0[0] = 0x1;
     MIG_0[1] = 0x2;
+    MIG_0[18] = 0x12345678;
+    MIG_0[28] = 0x12345678;
+    MIG_0[18] = 0xaabbccdd;
     volatile uint32_t mig_read = MIG_0[6];
+
+#if (GPIO_LED_N > 6)
+    if (MIG_0[1] == 0x2) {
+      gpio_pin_set(GPIO_LED3, GPIO_PIN_LED3);
+    }  
+    if (MIG_0[0] != 0x1) {
+      gpio_pin_set(GPIO_LED4, GPIO_PIN_LED4);
+    }   
+    if (MIG_0[18] == 0xaabbccdd) {
+      gpio_pin_set(GPIO_LED5, GPIO_PIN_LED5);
+    }    
+    if (MIG_0[18] != 0x12345678) {
+      gpio_pin_set(GPIO_LED6, GPIO_PIN_LED6);
+    }          
+#endif
 
     // MIG EXAMPLE: End
   
