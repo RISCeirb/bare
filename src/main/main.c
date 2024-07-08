@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-08 02:01:52 pm
+ * Last Modified: 2024-07-08 02:53:15 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -64,11 +64,17 @@ void main() {
   uint8_t btn0_state = 0;
   uint8_t btn1_state = 0;
 
-  volatile uint8_t* MIG_0 = 0x80000000;
+  volatile uint32_t* MIG_0 = (volatile uint32_t*) 0x80000000;
 
   while (1) {
-    *((volatile uint8_t *) MIG_0) = 0x1;
+    // MIG EXAMPLE: Start
 
+    MIG_0[0] = 0x1;
+    MIG_0[1] = 0x2;
+    volatile uint32_t mig_read = MIG_0[6];
+
+    // MIG EXAMPLE: End
+  
 #if (GPIO_BTN_N >= 2)
     if (gpio_pin_read(GPIO_BTN0, GPIO_PIN_BTN0)) {
       gpio_pin_rst(GPIO_LED1, GPIO_PIN_LED1);
