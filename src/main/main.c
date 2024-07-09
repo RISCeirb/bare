@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-08 06:35:56 pm
+ * Last Modified: 2024-07-09 02:26:56 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -65,6 +65,31 @@ void main() {
   uint8_t btn1_state = 0;
 
   volatile uint32_t* MIG_0 = (volatile uint32_t*) 0x80000000;
+  volatile uint32_t* DISPLAY_0 = (volatile uint32_t*) 0x1e000000;
+
+  for (uint32_t tmp = 0; tmp < 100000; tmp = tmp + 1) {
+    MIG_0[tmp] = 0x0f00000f;
+  }
+  for (uint32_t tmp = 100000; tmp < 200000; tmp = tmp + 1) {
+    MIG_0[tmp] = 0x00f000f0;
+  }
+
+  for (uint32_t tmp = 350000; tmp < 351000; tmp = tmp + 1) {
+    MIG_0[tmp] = 0x06780678;
+  }
+  for (uint32_t tmp = 351000; tmp < 352000; tmp = tmp + 1) {
+    MIG_0[tmp] = 0x00000000;
+  }
+  for (uint32_t tmp = 352000; tmp < 353000; tmp = tmp + 1) {
+    MIG_0[tmp] = 0x019e019e;
+  }
+
+  for (uint32_t tmp = 500000; tmp < 600000; tmp = tmp + 1) {
+    MIG_0[tmp] = 0x06780678;
+  }
+  for (uint32_t tmp = 700000; tmp < 800000; tmp = tmp + 1) {
+    MIG_0[tmp] = 0x01230123;
+  }
 
   while (1) {
     // MIG EXAMPLE: Start
@@ -92,6 +117,20 @@ void main() {
 #endif
 
     // MIG EXAMPLE: End
+
+    // DISPLAY EXAMPLE: Start
+//  480p
+//    DISPLAY_0[4] = 0x80000000;
+//    DISPLAY_0[6] = 0x00096000;
+//    DISPLAY_0[12] = 0x0004b000;
+//    DISPLAY_0[0] = 0x0000003;
+//  1080p
+    DISPLAY_0[4] = 0x80000000;
+    DISPLAY_0[6] = 0x003f4800;
+    DISPLAY_0[12] = 0x001fa400;
+    DISPLAY_0[0] = 0x0000303;
+
+    // DISPLAY EXAMPLE: End
   
 #if (GPIO_BTN_N >= 2)
     if (gpio_pin_read(GPIO_BTN0, GPIO_PIN_BTN0)) {
