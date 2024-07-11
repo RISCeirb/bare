@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-10 11:29:58 am
+ * Last Modified: 2024-07-10 12:10:35 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -66,9 +66,11 @@ void main() {
 
   volatile uint32_t* MIG_0 = (volatile uint32_t*) 0x80000000;
 //  volatile uint32_t* DISPLAY_0 = (volatile uint32_t*) 0x1e000000;
-  DISPLAY_0->ADDR = 0x80000000;
-  DISPLAY_0->OFFSET = 0x003f4800;
-  DISPLAY_0->CONFIG = 0x0000303;  // Enabled, Aligned, Resolution 3 (1080p)
+#if (DISPLAY_N > 0)
+  DISPLAY0->ADDR = 0x80000000;
+  DISPLAY0->OFFSET = 0x003f4800;
+  DISPLAY0->CONFIG = 0x0000303;  // Enabled, Aligned, Resolution 3 (1080p)
+#endif
 
 //  for (uint32_t tmp = 0; tmp < 100000; tmp = tmp + 1) {
 //    MIG_0[tmp] = 0x0f00000f;
