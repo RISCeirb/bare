@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-10 12:10:35 pm
+ * Last Modified: 2024-07-12 10:28:36 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -65,6 +65,7 @@ void main() {
   uint8_t btn1_state = 0;
 
   volatile uint32_t* MIG_0 = (volatile uint32_t*) 0x80000000;
+  volatile uint16_t VGA_1080P[1920][1080] = 0x80000000
 //  volatile uint32_t* DISPLAY_0 = (volatile uint32_t*) 0x1e000000;
 #if (DISPLAY_N > 0)
   DISPLAY0->ADDR = 0x80000000;
