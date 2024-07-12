@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-09 02:26:56 pm
+ * Last Modified: 2024-07-10 09:03:15 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -39,8 +39,8 @@ void main() {
 
   dbg_uart_string(UART_MAIN, "Ethernet MAC 0: Initialize ...", false);
 #if (ETH_MAC_N > 0)
-//  eth_mac_init(ETH_MAC0, true, FORMAT_RMII, SPEED_M100, MAC_ADDR, 24);
-  eth_mac_init(ETH_MAC0, false, FORMAT_RMII, SPEED_M100, MAC_ADDR, 24);
+//  eth_mac_init(ETH_MAC0, true, ETH_MAC_FORMAT_RMII, ETH_MAC_SPEED_M100, MAC_ADDR, 24);
+  eth_mac_init(ETH_MAC0, false, ETH_MAC_FORMAT_RMII, ETH_MAC_SPEED_M100, MAC_ADDR, 24);
   eth_mac_rx_init(ETH_MAC0, true, false, true, false, false, true);
   eth_mac_tx_init(ETH_MAC0, true, false, 0x00);
 #endif
