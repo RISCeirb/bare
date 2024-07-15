@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-10 09:03:15 am
+ * Last Modified: 2024-07-15 04:55:35 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -65,56 +65,65 @@ void main() {
   uint8_t btn1_state = 0;
 
   volatile uint32_t* MIG_0 = (volatile uint32_t*) 0x80000000;
-  volatile uint32_t* DISPLAY_0 = (volatile uint32_t*) 0x1e000000;
+  volatile uint16_t VGA_1080P[1920][1080] = 0x80000000
+//  volatile uint32_t* DISPLAY_0 = (volatile uint32_t*) 0x1e000000;
+#if (DISPLAY_N > 0)
+  DISPLAY0->ADDR = 0x80000000;
+  DISPLAY0->OFFSET = 0x003f4800;
+  DISPLAY0->CONFIG = 0x0000303;  // Enabled, Aligned, Resolution 3 (1080p)
+#endif
 
-  for (uint32_t tmp = 0; tmp < 100000; tmp = tmp + 1) {
-    MIG_0[tmp] = 0x0f00000f;
-  }
-  for (uint32_t tmp = 100000; tmp < 200000; tmp = tmp + 1) {
-    MIG_0[tmp] = 0x00f000f0;
-  }
+//  for (uint32_t tmp = 0; tmp < 100000; tmp = tmp + 1) {
+//    MIG_0[tmp] = 0x0f00000f;
+//  }
+//  for (uint32_t tmp = 100000; tmp < 200000; tmp = tmp + 1) {
+//    MIG_0[tmp] = 0x00f000f0;
+//  }
+//
+//  for (uint32_t tmp = 350000; tmp < 351000; tmp = tmp + 1) {
+//    MIG_0[tmp] = 0x06780678;
+//  }
+//  for (uint32_t tmp = 351000; tmp < 352000; tmp = tmp + 1) {
+//    MIG_0[tmp] = 0x00000000;
+//  }
+//  for (uint32_t tmp = 352000; tmp < 353000; tmp = tmp + 1) {
+//    MIG_0[tmp] = 0x019e019e;
+//  }
+//
+//  for (uint32_t tmp = 500000; tmp < 600000; tmp = tmp + 1) {
+//    MIG_0[tmp] = 0x06780678;
+//  }
+//  for (uint32_t tmp = 700000; tmp < 800000; tmp = tmp + 1) {
+//    MIG_0[tmp] = 0x01230123;
+//  }
 
-  for (uint32_t tmp = 350000; tmp < 351000; tmp = tmp + 1) {
-    MIG_0[tmp] = 0x06780678;
-  }
-  for (uint32_t tmp = 351000; tmp < 352000; tmp = tmp + 1) {
-    MIG_0[tmp] = 0x00000000;
-  }
-  for (uint32_t tmp = 352000; tmp < 353000; tmp = tmp + 1) {
-    MIG_0[tmp] = 0x019e019e;
-  }
-
-  for (uint32_t tmp = 500000; tmp < 600000; tmp = tmp + 1) {
-    MIG_0[tmp] = 0x06780678;
-  }
-  for (uint32_t tmp = 700000; tmp < 800000; tmp = tmp + 1) {
-    MIG_0[tmp] = 0x01230123;
-  }
+  uint32_t px = 0;
 
   while (1) {
+    dbg_uart_string(UART_MAIN, "Start loop.", false);
     // MIG EXAMPLE: Start
 
-    MIG_0[0] = 0x1;
-    MIG_0[1] = 0x2;
-    MIG_0[18] = 0x12345678;
-    MIG_0[28] = 0x12345678;
-    MIG_0[18] = 0xaabbccdd;
-    volatile uint32_t mig_read = MIG_0[6];
-
-#if (GPIO_LED_N > 6)
-    if (MIG_0[1] == 0x2) {
-      gpio_pin_set(GPIO_LED3, GPIO_PIN_LED3);
-    }  
-    if (MIG_0[0] != 0x1) {
-      gpio_pin_set(GPIO_LED4, GPIO_PIN_LED4);
-    }   
-    if (MIG_0[18] == 0xaabbccdd) {
-      gpio_pin_set(GPIO_LED5, GPIO_PIN_LED5);
-    }    
-    if (MIG_0[18] != 0x12345678) {
-      gpio_pin_set(GPIO_LED6, GPIO_PIN_LED6);
-    }          
-#endif
+//    MIG_0[0] = 0x1;
+//    MIG_0[1] = 0x2;
+//    MIG_0[18] = 0x12345678;
+//    MIG_0[28] = 0x12345678;
+//    MIG_0[18] = 0xaabbccdd;
+//    volatile uint32_t mig_read = MIG_0[6];
+//
+//#if (GPIO_LED_N > 6)
+//    if (MIG_0[1] == 0x2) {
+//      gpio_pin_set(GPIO_LED3, GPIO_PIN_LED3);
+//    }  
+//    if (MIG_0[0] != 0x1) {
+//      gpio_pin_set(GPIO_LED4, GPIO_PIN_LED4);
+//    }   
+//    if (MIG_0[18] == 0xaabbccdd) {
+//      gpio_pin_set(GPIO_LED5, GPIO_PIN_LED5);
+//    }    
+//    if (MIG_0[18] != 0x12345678) {
+//      gpio_pin_set(GPIO_LED6, GPIO_PIN_LED6);
+//    }          
+//#endif
 
     // MIG EXAMPLE: End
 
@@ -125,10 +134,22 @@ void main() {
 //    DISPLAY_0[12] = 0x0004b000;
 //    DISPLAY_0[0] = 0x0000003;
 //  1080p
-    DISPLAY_0[4] = 0x80000000;
-    DISPLAY_0[6] = 0x003f4800;
-    DISPLAY_0[12] = 0x001fa400;
-    DISPLAY_0[0] = 0x0000303;
+//    DISPLAY_0[4] = 0x80000000;
+//    DISPLAY_0[6] = 0x003f4800;
+//    DISPLAY_0[12] = 0x001fa400;
+//    DISPLAY_0[0] = 0x0000303;
+
+#if (GPIO_BTN_N >= 2)
+    dbg_uart_string(UART_MAIN, "Rewrite pixels in red.", false);
+    uint32_t offset = 0;
+    while (gpio_pin_read(GPIO_BTN2, GPIO_PIN_BTN2)) {
+      px = 0;
+      gpio_pin_set(GPIO_LED2, GPIO_PIN_LED2);
+      MIG_0[offset] = 0xf900f90;
+      offset = offset + 1;
+      wait_cycle(100);
+    }
+#endif
 
     // DISPLAY EXAMPLE: End
   
@@ -162,5 +183,14 @@ void main() {
 //    eth_mac_tx_buf_write_frame(ETH_MAC0, 0, 0, MAC_BROAD, ETHERTYPE_IPV4, pkt_test, 8);
 //    wait_cycle(CPU_FREQ * 5);
 //#endif
+
+    dbg_uart_string(UART_MAIN, "Rewrite pixels in random.", false);
+    if (px < 0x00100000) {
+      MIG_0[px] = 0x060c060c;
+      px = px + 1;
+      wait_cycle(100);
+    } else {
+      px = 0;
+    }
   }
 }
