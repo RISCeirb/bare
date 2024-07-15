@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-12 10:28:36 am
+ * Last Modified: 2024-07-15 02:47:21 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -65,7 +65,8 @@ void main() {
   uint8_t btn1_state = 0;
 
   volatile uint32_t* MIG_0 = (volatile uint32_t*) 0x80000000;
-  volatile uint16_t VGA_1080P[1920][1080] = 0x80000000
+//  volatile uint16_t VGA_1080P[1920][1080];
+//  VGA_1080P = (volatile uint16_t*) 0x80000000;
 //  volatile uint32_t* DISPLAY_0 = (volatile uint32_t*) 0x1e000000;
 #if (DISPLAY_N > 0)
   DISPLAY0->ADDR = 0x80000000;
@@ -97,7 +98,12 @@ void main() {
 //    MIG_0[tmp] = 0x01230123;
 //  }
 
-  uint32_t px = 0;
+  uint32_t px1 = 0;
+  uint32_t px2 = 0;
+  uint32_t px3 = 0;
+  uint32_t px_step1 = 0;
+  uint32_t px_step2 = 0;
+  uint32_t px_step3 = 0;
 
   while (1) {
     dbg_uart_string(UART_MAIN, "Start loop.", false);
@@ -139,17 +145,6 @@ void main() {
 //    DISPLAY_0[12] = 0x001fa400;
 //    DISPLAY_0[0] = 0x0000303;
 
-#if (GPIO_BTN_N >= 2)
-    dbg_uart_string(UART_MAIN, "Rewrite pixels in red.", false);
-    uint32_t offset = 0;
-    while (gpio_pin_read(GPIO_BTN2, GPIO_PIN_BTN2)) {
-      px = 0;
-      gpio_pin_set(GPIO_LED2, GPIO_PIN_LED2);
-      MIG_0[offset] = 0xf900f90;
-      offset = offset + 1;
-      wait_cycle(100);
-    }
-#endif
 
     // DISPLAY EXAMPLE: End
   
@@ -184,13 +179,42 @@ void main() {
 //    wait_cycle(CPU_FREQ * 5);
 //#endif
 
-    dbg_uart_string(UART_MAIN, "Rewrite pixels in random.", false);
-    if (px < 0x00100000) {
-      MIG_0[px] = 0x060c060c;
-      px = px + 1;
-      wait_cycle(100);
+    if ((px1 >= 0x00100000) || gpio_pin_read(GPIO_BTN2, GPIO_PIN_BTN2)) {
+      uint32_t offset = 0;
+      while ((offset < 0x00100000) && ((px1 >= 0x00100000) || gpio_pin_read(GPIO_BTN2, GPIO_PIN_BTN2))) {
+        gpio_pin_set(GPIO_LED2, GPIO_PIN_LED2);
+        MIG_0[offset] = 0x0f900f90;
+        offset = offset + 1;
+        wait_cycle(50);
+      }
+
+      px1 = 0;
+      px2 = 0;
+      px3 = 0;
+      px_step1 = 0;
+      px_step2 = 0;
+      px_step3 = 0;
     } else {
-      px = 0;
+      if (px1 >= px_step1) {
+        MIG_0[px1] = 0x060c060c;        
+        px_step1 = px1 + 1;
+      }
+
+      if (px1 >= px_step2) {
+        MIG_0[px2] = 0x00af00af;        
+        px_step2 = px1 + 3;
+        px2 = px2 + 1;
+      }
+
+      if (px1 >= px_step3) {
+        MIG_0[px3] = 0x06900690;        
+        px_step3 = px1 + 7;
+        px3 = px3 + 1;
+      }
+      
+      px1 = px1 + 1;
     }
+
+    wait_cycle(100);
   }
 }
