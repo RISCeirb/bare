@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-15 05:27:50 pm
+ * Last Modified: 2024-07-17 03:12:33 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -28,6 +28,25 @@ void main() {
 
 #if (D32_N > 0)
   D32_0->DOUT = 0x55;
+#endif
+
+#if (I2C_N > 0)
+  uint8_t adt7420_id[1];
+  uint8_t adt7420_tmp[2];
+
+  adt7420_id[0] = 0xff;
+
+  adt7420_init(I2C0, 0b11);
+  adt7420_read_id(I2C0, 0b11, adt7420_id);
+  dbg_uart_string(UART_MAIN, "ADT ID:", false);
+  dbg_uart_dump_hex(UART_MAIN, adt7420_id, 1, false);
+
+  __i2c_idle(I2C0);
+  wait_cycle(1000);
+
+  adt7420_read_temperature(I2C0, 0b11, adt7420_tmp);
+  dbg_uart_string(UART_MAIN, "ADT TMP:", false);
+  dbg_uart_dump_hex(UART_MAIN, adt7420_tmp, 2, false);
 #endif
 
 #if (SCAN7S_N > 0)
@@ -101,12 +120,14 @@ void main() {
   uint32_t px1 = 0;
   uint32_t px2 = 0;
   uint32_t px3 = 0;
+  uint32_t px4 = 0;
   uint32_t px_step1 = 0;
   uint32_t px_step2 = 0;
   uint32_t px_step3 = 0;
+  uint32_t px_step4 = 0;
 
   while (1) {
-    dbg_uart_string(UART_MAIN, "Start loop.", false);
+//    dbg_uart_string(UART_MAIN, "Start loop.", false);
     // MIG EXAMPLE: Start
 
 //    MIG_0[0] = 0x1;
@@ -179,11 +200,12 @@ void main() {
 //    wait_cycle(CPU_FREQ * 5);
 //#endif
 
+#if (GPIO_BTN_N >= 2)
     if ((px1 >= 0x00100000) || gpio_pin_read(GPIO_BTN2, GPIO_PIN_BTN2)) {
       uint32_t offset = 0;
       while ((offset < 0x00100000) && ((px1 >= 0x00100000) || gpio_pin_read(GPIO_BTN2, GPIO_PIN_BTN2))) {
         gpio_pin_set(GPIO_LED2, GPIO_PIN_LED2);
-        MIG_0[offset] = 0x0f900f90;
+        MIG_0[offset] = 0x08050805;
         offset = offset + 1;
         wait_cycle(50);
       }
@@ -191,30 +213,54 @@ void main() {
       px1 = 0;
       px2 = 0;
       px3 = 0;
+      px4 = 0;
       px_step1 = 0;
       px_step2 = 0;
       px_step3 = 0;
+      px_step4 = 0;
+    } else if (gpio_pin_read(GPIO_BTN3, GPIO_PIN_BTN3)) {
+      for (uint32_t offset = 0; offset < 0x00080000; offset = offset + 1) {
+        MIG_0[offset] = 0x0fff0fff;
+      }
+      
+      px1 = 0;
+      px2 = 0;
+      px3 = 0;
+      px4 = 0;
+      px_step1 = 0;
+      px_step2 = 0;
+      px_step3 = 0;
+      px_step4 = 0;
+
+      wait_cycle(10000);
     } else {
       if (px1 >= px_step1) {
-        MIG_0[px1] = 0x060c060c;        
-        px_step1 = px1 + 1;
+        MIG_0[px1] = 0x0f900f90;        
+        px_step1 = px1 + 4;
       }
 
       if (px1 >= px_step2) {
-        MIG_0[px2] = 0x00af00af;        
-        px_step2 = px1 + 3;
+        MIG_0[px2] = 0x060c060c;        
+        px_step2 = px1 + 4;
         px2 = px2 + 1;
       }
 
       if (px1 >= px_step3) {
-        MIG_0[px3] = 0x06900690;        
-        px_step3 = px1 + 7;
+        MIG_0[px3] = 0x00af00af;        
+        px_step3 = px1 + 9;
         px3 = px3 + 1;
+      }
+
+      if (px1 >= px_step4) {
+        MIG_0[px4] = 0x06900690;        
+        px_step4 = px1 + 2;
+        px4 = px4 + 1;
       }
       
       px1 = px1 + 1;
     }
+#endif
 
-    wait_cycle(100);
+    wait_cycle(20000);
   }
 }
