@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-17 03:12:33 pm
+ * Last Modified: 2024-07-22 10:22:30 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -170,7 +170,7 @@ void main() {
     // DISPLAY EXAMPLE: End
   
 #if (GPIO_BTN_N >= 2)
-    if (gpio_pin_read(GPIO_BTN0, GPIO_PIN_BTN0)) {
+    if (gpio_pin_read_in(GPIO_BTN0, GPIO_PIN_BTN0)) {
       gpio_pin_rst(GPIO_LED1, GPIO_PIN_LED1);
 
       if (!btn0_state) {
@@ -180,7 +180,7 @@ void main() {
 
       btn0_state = 1;
       btn1_state = 0;
-    } else if (gpio_pin_read(GPIO_BTN1, GPIO_PIN_BTN1)) {
+    } else if (gpio_pin_read_in(GPIO_BTN1, GPIO_PIN_BTN1)) {
       gpio_pin_rst(GPIO_LED0, GPIO_PIN_LED0);
 
       if (!btn1_state) {
@@ -201,9 +201,9 @@ void main() {
 //#endif
 
 #if (GPIO_BTN_N >= 2)
-    if ((px1 >= 0x00100000) || gpio_pin_read(GPIO_BTN2, GPIO_PIN_BTN2)) {
+    if ((px1 >= 0x00100000) || gpio_pin_read_in(GPIO_BTN2, GPIO_PIN_BTN2)) {
       uint32_t offset = 0;
-      while ((offset < 0x00100000) && ((px1 >= 0x00100000) || gpio_pin_read(GPIO_BTN2, GPIO_PIN_BTN2))) {
+      while ((offset < 0x00100000) && ((px1 >= 0x00100000) || gpio_pin_read_in(GPIO_BTN2, GPIO_PIN_BTN2))) {
         gpio_pin_set(GPIO_LED2, GPIO_PIN_LED2);
         MIG_0[offset] = 0x08050805;
         offset = offset + 1;
@@ -218,7 +218,7 @@ void main() {
       px_step2 = 0;
       px_step3 = 0;
       px_step4 = 0;
-    } else if (gpio_pin_read(GPIO_BTN3, GPIO_PIN_BTN3)) {
+    } else if (gpio_pin_read_in(GPIO_BTN3, GPIO_PIN_BTN3)) {
       for (uint32_t offset = 0; offset < 0x00080000; offset = offset + 1) {
         MIG_0[offset] = 0x0fff0fff;
       }
