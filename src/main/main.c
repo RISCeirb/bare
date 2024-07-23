@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-22 10:22:30 am
+ * Last Modified: 2024-07-23 12:13:03 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -125,6 +125,9 @@ void main() {
   uint32_t px_step2 = 0;
   uint32_t px_step3 = 0;
   uint32_t px_step4 = 0;
+
+  FRAME_1080p.buffer = (volatile uint16_t*) 0x80000000;
+  FRAME_1080p.wptr = 1036800;
 
   while (1) {
 //    dbg_uart_string(UART_MAIN, "Start loop.", false);
@@ -261,6 +264,46 @@ void main() {
     }
 #endif
 
+  gpio_pin_set(GPIOC, 18);
+  if (gpio_pin_read_in(GPIO_BTN4, GPIO_PIN_BTN4)) {
+    font_display (&FRAME_1080p, &FONT16_PLAIN, 0xffff, 0x0000, false);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0xffff, 0x0000, true);
+    font_display (&FRAME_1080p, &FONT16_ASCII['a'], 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_ASCII[97], 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_ASCII['r'], 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_ASCII['a'], 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_ASCII[':'], 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_ASCII[97], 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_ASCII['!'], 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_ASCII['O'], 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_ASCII['U'], 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_ASCII['l'], 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_ASCII['m'], 0x0000, 0x0fff, true);
+  }  
+  gpio_pin_rst(GPIOC, 18);
+
+#if (GPIO_SW_N >= 4)
+  if (gpio_pin_read_in(GPIO_SW3, GPIO_PIN_SW3)) {
+    DISPLAY0->ADDR = 0x80000000;
+    DISPLAY0->OFFSET = 0x003f4800;
+    DISPLAY0->CONFIG = 0x0000303;  // Resolution 3 (1080p), Aligned, Enabled
+  }
+  if (gpio_pin_read_in(GPIO_SW0, GPIO_PIN_SW0)) {
+    DISPLAY0->ADDR = 0x80000000;
+    DISPLAY0->OFFSET = 0x00096000;
+    DISPLAY0->CONFIG = 0x0000003;  // Resolution 0 (480p), Aligned, Enabled
+  }
+#endif
     wait_cycle(20000);
   }
 }
