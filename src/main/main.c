@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-17 03:12:33 pm
+ * Last Modified: 2024-07-23 07:12:52 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -261,6 +261,20 @@ void main() {
     }
 #endif
 
+  font_display ((uint16_t * )MIG_0, &FONT16_A);
+
+#if (GPIO_SW_N >= 4)
+  if (gpio_pin_read(GPIO_SW3, GPIO_PIN_SW3)) {
+    DISPLAY0->ADDR = 0x80000000;
+    DISPLAY0->OFFSET = 0x003f4800;
+    DISPLAY0->CONFIG = 0x0000303;  // Resolution 3 (1080p), Aligned, Enabled
+  }
+  if (gpio_pin_read(GPIO_SW0, GPIO_PIN_SW0)) {
+    DISPLAY0->ADDR = 0x80000000;
+    DISPLAY0->OFFSET = 0x00096000;
+    DISPLAY0->CONFIG = 0x0000003;  // Resolution 0 (480p), Aligned, Enabled
+  }
+#endif
     wait_cycle(20000);
   }
 }
