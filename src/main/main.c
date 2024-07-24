@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-23 12:13:03 pm
+ * Last Modified: 2024-07-24 07:27:04 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -289,6 +289,28 @@ void main() {
     font_display (&FRAME_1080p, &FONT16_ASCII['l'], 0x0000, 0x0fff, true);
     font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
     font_display (&FRAME_1080p, &FONT16_ASCII['m'], 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_ASCII['n'], 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_ASCII['o'], 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_ASCII['p'], 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_ASCII['q'], 0x0000, 0x0fff, true);
+    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+
+    for (uint8_t c = 32; c < 127; c = c + 1) {
+      font_display (&FRAME_1080p, &FONT16_ASCII[c], 0x0000, 0x0fff, true);
+      font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+
+      if ((FRAME_1080p.wptr % FRAME_1080p.length) < 8) {
+        if (((FRAME_1080p.wptr / FRAME_1080p.length) + 16) >= FRAME_1080p.height) {
+          FRAME_1080p.wptr = 0;
+        } else {
+          FRAME_1080p.wptr = ((FRAME_1080p.wptr / FRAME_1080p.length) + 16) * FRAME_1080p.length;
+        }        
+      }
+    }
   }  
   gpio_pin_rst(GPIOC, 18);
 
