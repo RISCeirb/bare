@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-24 07:27:04 am
+ * Last Modified: 2024-07-24 10:20:51 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -266,50 +266,68 @@ void main() {
 
   gpio_pin_set(GPIOC, 18);
   if (gpio_pin_read_in(GPIO_BTN4, GPIO_PIN_BTN4)) {
-    font_display (&FRAME_1080p, &FONT16_PLAIN, 0xffff, 0x0000, false);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0xffff, 0x0000, true);
-    font_display (&FRAME_1080p, &FONT16_ASCII['a'], 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_ASCII[97], 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_ASCII['r'], 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_ASCII['a'], 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_ASCII[':'], 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_ASCII[97], 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_ASCII['!'], 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_ASCII['O'], 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_ASCII['U'], 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_ASCII['l'], 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_ASCII['m'], 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_ASCII['n'], 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_ASCII['o'], 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_ASCII['p'], 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_ASCII['q'], 0x0000, 0x0fff, true);
-    font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_PLAIN, 0xffff, 0x0000, false);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['a'], 0x0000, 0x0fff, true);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII[97], 0x0000, 0x0fff, true);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['r'], 0x0000, 0x0fff, true);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['a'], 0x0000, 0x0fff, true);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII[':'], 0x0000, 0x0fff, true);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII[97], 0x0000, 0x0fff, true);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['!'], 0x0000, 0x0fff, true);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['O'], 0x0000, 0x0fff, true);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['U'], 0x0000, 0x0fff, true);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['l'], 0x0000, 0x0fff, true);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['m'], 0x0000, 0x0fff, true);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['n'], 0x0000, 0x0fff, true);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['o'], 0x0000, 0x0fff, true);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['p'], 0x0000, 0x0fff, true);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
+//    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['q'], 0x0000, 0x0fff, true);
+//    FONT16_separator(&FRAME_1080p, 0x0000, true);
 
     for (uint8_t c = 32; c < 127; c = c + 1) {
-      font_display (&FRAME_1080p, &FONT16_ASCII[c], 0x0000, 0x0fff, true);
-      font_display (&FRAME_1080p, &FONT16_EMPTY, 0x0000, 0x0fff, true);
+      FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII[c], 0x0000, 0x0fff, true);
+      FONT16_separator(&FRAME_1080p, 0x0000, true);
 
-      if ((FRAME_1080p.wptr % FRAME_1080p.length) < 8) {
+      if ((FRAME_1080p.wptr % FRAME_1080p.length) < 9) {
         if (((FRAME_1080p.wptr / FRAME_1080p.length) + 16) >= FRAME_1080p.height) {
           FRAME_1080p.wptr = 0;
         } else {
           FRAME_1080p.wptr = ((FRAME_1080p.wptr / FRAME_1080p.length) + 16) * FRAME_1080p.length;
         }        
       }
+    }
+
+    const char str_display[] = "OUAIRIDIOT AU BOULOT !";
+    uint8_t c_str = 0;
+
+    while (str_display[c_str] != '\0') {
+      FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII[str_display[c_str]], 0x0000, 0x000f, true);
+      FONT16_separator(&FRAME_1080p, 0x0000, true);
+
+      if ((FRAME_1080p.wptr % FRAME_1080p.length) < 9) {
+        if (((FRAME_1080p.wptr / FRAME_1080p.length) + 16) >= FRAME_1080p.height) {
+          FRAME_1080p.wptr = 0;
+        } else {
+          FRAME_1080p.wptr = ((FRAME_1080p.wptr / FRAME_1080p.length) + 16) * FRAME_1080p.length;
+        }        
+      }
+
+      c_str = c_str + 1;
     }
   }  
   gpio_pin_rst(GPIOC, 18);
