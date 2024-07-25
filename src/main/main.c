@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-24 10:20:51 am
+ * Last Modified: 2024-07-24 04:10:06 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -316,7 +316,7 @@ void main() {
     uint8_t c_str = 0;
 
     while (str_display[c_str] != '\0') {
-      FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII[str_display[c_str]], 0x0000, 0x000f, true);
+      FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII[str_display[c_str]], 0x0000, 0x0f00, true);
       FONT16_separator(&FRAME_1080p, 0x0000, true);
 
       if ((FRAME_1080p.wptr % FRAME_1080p.length) < 9) {
