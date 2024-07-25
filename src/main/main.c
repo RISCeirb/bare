@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-24 10:20:51 am
+ * Last Modified: 2024-07-25 09:35:56 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -264,6 +264,7 @@ void main() {
     }
 #endif
 
+#if (GPIO_BTN_N >= 5)
   gpio_pin_set(GPIOC, 18);
   if (gpio_pin_read_in(GPIO_BTN4, GPIO_PIN_BTN4)) {
 //    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_PLAIN, 0xffff, 0x0000, false);
@@ -303,7 +304,7 @@ void main() {
       FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII[c], 0x0000, 0x0fff, true);
       FONT16_separator(&FRAME_1080p, 0x0000, true);
 
-      if ((FRAME_1080p.wptr % FRAME_1080p.length) < 9) {
+      if ((FRAME_1080p.length - (FRAME_1080p.wptr % FRAME_1080p.length)) < 9) {
         if (((FRAME_1080p.wptr / FRAME_1080p.length) + 16) >= FRAME_1080p.height) {
           FRAME_1080p.wptr = 0;
         } else {
@@ -312,14 +313,20 @@ void main() {
       }
     }
 
-    const char str_display[] = "OUAIRIDIOT AU BOULOT !";
+    const char str_display[] = "OUAIRIDIOT AU BOULOT NOW!";
     uint8_t c_str = 0;
 
     while (str_display[c_str] != '\0') {
       FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII[str_display[c_str]], 0x0000, 0x000f, true);
       FONT16_separator(&FRAME_1080p, 0x0000, true);
+      
+//      char str_val[30];
 
-      if ((FRAME_1080p.wptr % FRAME_1080p.length) < 9) {
+//      sprintf(str_val, "wptr: %d.", FRAME_1080p.wptr);
+//      dbg_uart_string(UART_MAIN, str_val, false);
+
+      if ((FRAME_1080p.length - (FRAME_1080p.wptr % FRAME_1080p.length)) < 9) {
+//        dbg_uart_string(UART_MAIN, "end line !", false);
         if (((FRAME_1080p.wptr / FRAME_1080p.length) + 16) >= FRAME_1080p.height) {
           FRAME_1080p.wptr = 0;
         } else {
@@ -327,10 +334,30 @@ void main() {
         }        
       }
 
+//      sprintf(str_val, "wptr: %d.", FRAME_1080p.wptr);
+//      dbg_uart_string(UART_MAIN, str_val, false);
+
       c_str = c_str + 1;
     }
+
+    uint32_t save_wptr = FRAME_1080p.wptr;
+
+    FRAME_1080p.wptr = 1920 * 16 * 10;
+    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['L'], 0x0000, 0x0fff, true);
+
+    FRAME_1080p.wptr = 1920 * 16 * 11;
+    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['O'], 0x0000, 0x0fff, true);
+
+    FRAME_1080p.wptr = 1920 * 16 * 10 + 1908;
+    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['*'], 0x0000, 0x0fff, true);
+
+    FRAME_1080p.wptr = 1920 * 16 * 11 + 1908;
+    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_ASCII['*'], 0x0000, 0x0fff, true);
+
+    FRAME_1080p.wptr = save_wptr;
   }  
   gpio_pin_rst(GPIOC, 18);
+#endif
 
 #if (GPIO_SW_N >= 4)
   if (gpio_pin_read_in(GPIO_SW3, GPIO_PIN_SW3)) {
