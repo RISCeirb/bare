@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-07-22 08:10:15 am
+ * Last Modified: 2024-07-22 05:24:53 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -33,7 +33,7 @@ void main() {
 
 //  PLIC->PENDING[0] = 0;
 //  PLIC->RESERVED0[0] = 0;
-//  PLIC->TRIGGER[0] = 0;
+//  PLIC->TRIGGER[1] = 0x01010101;
 //  PLIC->RESERVED1[0] = 0;
 //  PLIC->ENABLE[0] = 0;
 //  PLIC->RESERVED2[14335] = 0;
