@@ -26,11 +26,11 @@ void main() {
   uart_tx_array(UART_MAIN, "\nStart bare-metal software ...\n", 31);
   __uart_tx_wait_idle(UART_MAIN); 
 
-#if (D32_N > 0)
+#if (BOARD_D32_N > 0)
   D32_0->DOUT = 0x55;
 #endif
 
-#if (I2C_N > 0)
+#if (BOARD_I2C_N > 0)
   uint8_t adt7420_id[1];
   uint8_t adt7420_tmp[2];
 
@@ -49,7 +49,7 @@ void main() {
   dbg_uart_dump_hex(UART_MAIN, adt7420_tmp, 2, false);
 #endif
 
-#if (SCAN7S_N > 0)
+#if (BOARD_SCAN7S_N > 0)
   scan7s_config(SCAN7S0, 0xff, 0, 0, 1, 2000);
   __scan7s_write_c0_3_u32(SCAN7S0, 0x00000000);
   __scan7s_write_c4_7_u32(SCAN7S0, 0x00000000);
@@ -57,7 +57,7 @@ void main() {
 
 
   dbg_uart_string(UART_MAIN, "Ethernet MAC 0: Initialize ...", false);
-#if (ETH_MAC_N > 0)
+#if (BOARD_ETH_MAC_N > 0)
 //  eth_mac_init(ETH_MAC0, true, ETH_MAC_FORMAT_RMII, ETH_MAC_SPEED_M100, MAC_ADDR, 24);
   eth_mac_init(ETH_MAC0, false, ETH_MAC_FORMAT_RMII, ETH_MAC_SPEED_M100, MAC_ADDR, 24);
   eth_mac_rx_init(ETH_MAC0, true, false, true, false, false, true);
@@ -65,15 +65,15 @@ void main() {
 #endif
   dbg_uart_string(UART_MAIN, "Ethernet MAC 0: Done.", false);
 
-#if (GPIO_LED_N >= 2)
+#if (BOARD_LED_N >= 2)
   gpio_pin_set(GPIO_LED0, GPIO_PIN_LED0);
   gpio_pin_rst(GPIO_LED1, GPIO_PIN_LED1);
 #endif
-#if (GPIO_LED_N >= 4)
+#if (BOARD_LED_N >= 4)
   gpio_pin_rst(GPIO_LED2, GPIO_PIN_LED2);
   gpio_pin_rst(GPIO_LED3, GPIO_PIN_LED3);
 #endif
-#if (GPIO_LED_N >= 8 )
+#if (BOARD_LED_N >= 8 )
   gpio_pin_rst(GPIO_LED4, GPIO_PIN_LED4);
   gpio_pin_rst(GPIO_LED5, GPIO_PIN_LED5);
   gpio_pin_rst(GPIO_LED6, GPIO_PIN_LED6);
@@ -87,7 +87,7 @@ void main() {
 //  volatile uint16_t VGA_1080P[1920][1080];
 //  VGA_1080P = (volatile uint16_t*) 0x80000000;
 //  volatile uint32_t* DISPLAY_0 = (volatile uint32_t*) 0x1e000000;
-#if (DISPLAY_N > 0)
+#if (BOARD_DISPLAY_N > 0)
   DISPLAY0->ADDR = 0x80000000;
   DISPLAY0->OFFSET = 0x003f4800;
   DISPLAY0->CONFIG = 0x0000303;  // Enabled, Aligned, Resolution 3 (1080p)
@@ -140,7 +140,7 @@ void main() {
 //    MIG_0[18] = 0xaabbccdd;
 //    volatile uint32_t mig_read = MIG_0[6];
 //
-//#if (GPIO_LED_N > 6)
+//#if (BOARD_LED_N > 6)
 //    if (MIG_0[1] == 0x2) {
 //      gpio_pin_set(GPIO_LED3, GPIO_PIN_LED3);
 //    }  
@@ -172,7 +172,7 @@ void main() {
 
     // DISPLAY EXAMPLE: End
   
-#if (GPIO_BTN_N >= 2)
+#if (BOARD_BTN_N >= 2)
     if (gpio_pin_read_in(GPIO_BTN0, GPIO_PIN_BTN0)) {
       gpio_pin_rst(GPIO_LED1, GPIO_PIN_LED1);
 
@@ -198,12 +198,12 @@ void main() {
       btn1_state = 0;
     }
 #endif
-//#if (ETH_MAC_N > 0)
+//#if (BOARD_ETH_MAC_N > 0)
 //    eth_mac_tx_buf_write_frame(ETH_MAC0, 0, 0, MAC_BROAD, ETHERTYPE_IPV4, pkt_test, 8);
 //    wait_cycle(CPU_FREQ * 5);
 //#endif
 
-#if (GPIO_BTN_N >= 2)
+#if (BOARD_BTN_N >= 2)
     if ((px1 >= 0x00100000) || gpio_pin_read_in(GPIO_BTN2, GPIO_PIN_BTN2)) {
       uint32_t offset = 0;
       while ((offset < 0x00100000) && ((px1 >= 0x00100000) || gpio_pin_read_in(GPIO_BTN2, GPIO_PIN_BTN2))) {
@@ -264,7 +264,7 @@ void main() {
     }
 #endif
 
-#if (GPIO_BTN_N >= 5)
+#if (BOARD_BTN_N >= 5)
   gpio_pin_set(GPIOC, 18);
   if (gpio_pin_read_in(GPIO_BTN4, GPIO_PIN_BTN4)) {
 //    FONT16_display(&FRAME_1080p, (uint8_t *) FONT16_PLAIN, 0xffff, 0x0000, false);
@@ -359,7 +359,7 @@ void main() {
   gpio_pin_rst(GPIOC, 18);
 #endif
 
-#if (GPIO_SW_N >= 4)
+#if (BOARD_SW_N >= 4)
   if (gpio_pin_read_in(GPIO_SW3, GPIO_PIN_SW3)) {
     DISPLAY0->ADDR = 0x80000000;
     DISPLAY0->OFFSET = 0x003f4800;
