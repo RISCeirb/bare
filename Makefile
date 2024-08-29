@@ -44,6 +44,7 @@ lib-herd: build-dir
 elf: lib-herd
 	${CC} ${CFLAGS} -c ${LIB_HERD_PATH}/src/boards/${BOARD_CFG}/start.S -o ${OBJ_PATH}/start.o
 	${CC} ${CFLAGS} -c ${LIB_HERD_PATH}/src/boards/${BOARD_CFG}/init.c -o ${OBJ_PATH}/init.o
+	${CC} ${CFLAGS} -c src/main/font.c -o ${OBJ_PATH}/font.o
 	${CC} ${CFLAGS} -c src/main/main.c -o ${OBJ_PATH}/main.o
 	${LD} ${LDFLAGS} ${OBJ_PATH}/*.o -o ${ELF_PATH}/${TOP_NAME}_${SW_CFG}.elf ${LDLIB}
 

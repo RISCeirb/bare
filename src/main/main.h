@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-06-16 12:02:30 pm
+ * Last Modified: 2024-07-22 08:17:02 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -22,6 +22,7 @@
 #include "board.h"
 #include "hw.h"
 #include "lib-herd.h"
+#include "font.h"
 
 
 // ******************************
