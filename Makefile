@@ -13,7 +13,7 @@ HEX_PATH = ${PRJ_PATH}/hex/${BOARD_CFG}/${HW_CFG}
 LST_PATH = ${PRJ_PATH}/lst/${BOARD_CFG}/${HW_CFG}
 
 LIB_HERD_PATH = ../lib-herd
-LIB_HERD_INCLUDE += -I${LIB_HERD_PATH}/src/boards/
+LIB_HERD_INCLUDE += -I${LIB_HERD_PATH}/src/board/
 LIB_HERD_INCLUDE += -I${LIB_HERD_PATH}/src/hw/
 LIB_HERD_INCLUDE += -I${LIB_HERD_PATH}/src/
 
@@ -23,13 +23,13 @@ LD = ${TOOLCHAIN}-gcc
 CFLAGS = -O3 -nostartfiles -fstrict-volatile-bitfields -ffunction-sections -fdata-sections 
 CFLAGS += -Woverflow
 CFLAGS += -DHW_${HW_CFG} -DBOARD_${BOARD_CFG} ${LIB_HERD_INCLUDE}
-LDFLAGS = -nostartfiles -T ${LIB_HERD_PATH}/src/boards/${BOARD_CFG}/script.ld -L${LIB_PATH}
+LDFLAGS = -nostartfiles -T ${LIB_HERD_PATH}/src/board/${BOARD_CFG}/script.ld -L${LIB_PATH}
 LDLIB = -l:lib-herd.a
 ELF2HEX = ${HERD_SCRIPTS}/elf2hex.py
 
 export PRJ_PATH TOOLCHAIN BOARD_CFG HW_CFG CC AR CFLAGS ELF2HEX
 
-include ${LIB_HERD_PATH}/src/boards/${BOARD_CFG}/Makefile.in
+include ${LIB_HERD_PATH}/src/board/${BOARD_CFG}/Makefile.in
 include ${LIB_HERD_PATH}/src/hw/${HW_CFG}/Makefile.in
 
 all: elf
@@ -42,9 +42,9 @@ lib-herd: build-dir
 	cp ${LIB_HERD_PATH}/lib/${BOARD_CFG}/${HW_CFG}/lib-herd.a ${LIB_PATH}
 
 elf: lib-herd
-	${CC} ${CFLAGS} -c ${LIB_HERD_PATH}/src/boards/${BOARD_CFG}/start.S -o ${OBJ_PATH}/start.o
-	${CC} ${CFLAGS} -c ${LIB_HERD_PATH}/src/boards/${BOARD_CFG}/init.c -o ${OBJ_PATH}/init.o
-	${CC} ${CFLAGS} -c src/main/font.c -o ${OBJ_PATH}/font.o
+	${CC} ${CFLAGS} -c ${LIB_HERD_PATH}/src/board/${BOARD_CFG}/start.S -o ${OBJ_PATH}/start.o
+	${CC} ${CFLAGS} -c ${LIB_HERD_PATH}/src/board/${BOARD_CFG}/init.c -o ${OBJ_PATH}/init.o
+	${CC} ${CFLAGS} -c src/main/func.c -o ${OBJ_PATH}/func.o
 	${CC} ${CFLAGS} -c src/main/main.c -o ${OBJ_PATH}/main.o
 	${LD} ${LDFLAGS} ${OBJ_PATH}/*.o -o ${ELF_PATH}/${TOP_NAME}_${SW_CFG}.elf ${LDLIB}
 
