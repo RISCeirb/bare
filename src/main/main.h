@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2024-06-16 12:02:30 pm
+ * Last Modified: 2024-09-05 09:25:46 am
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -22,12 +22,12 @@
 #include "board.h"
 #include "hw.h"
 #include "lib-herd.h"
+#include "func.h"
 
 
 // ******************************
 //             MACRO
 // ******************************
-#define MAC_ADDR  0x000000183e046be8
 
 // ******************************
 //        EXTERNAL VARIABLE

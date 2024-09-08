@@ -9,7 +9,7 @@
 - *default*
 - *WAESP32AU1V010*
 
-**List of available boards `BOARD_CFG`:
+**List of available board `BOARD_CFG`:
 - *SIM*
 - *CMOD_A7_35T*
 - *ARTY_A7_35T*
