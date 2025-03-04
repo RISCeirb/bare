@@ -34,7 +34,7 @@ include ${LIB_HERD_PATH}/src/hw/${HW_CFG}/Makefile.in
 
 all: elf
 	make hex-boot TOP_NAME=${TOP_NAME}_${SW_CFG}
-	make hex-irom TOP_NAME=${TOP_NAME}_${SW_CFG}
+	make hex-prom TOP_NAME=${TOP_NAME}_${SW_CFG}
 	make elf-lst TOP_NAME=${TOP_NAME}_${SW_CFG}
 
 lib-herd: build-dir
