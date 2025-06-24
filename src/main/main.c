@@ -3,7 +3,7 @@
  * Created Date: 2023-03-31 02:58:56 pm
  * Author: Mathieu Escouteloup
  * -----
- * Last Modified: 2025-03-06 01:11:31 pm
+ * Last Modified: 2025-06-23 10:29:51 pm
  * Modified By: Mathieu Escouteloup
  * -----
  * License: See LICENSE.md
@@ -16,9 +16,9 @@
 #include "main.h"
 
 void main() {  
-  uart_config(UART_MAIN, UART_ON, UART_D8, UART_PARITY_YES, UART_STOP_ONE, UART_IRQ_RX_NO, UART_IRQ_TX_NO, UART_BAUD_230400);  
-  uart_tx_array(UART_MAIN, "\nStart bare-metal software ...\n", 31);
-  __uart_tx_wait_idle(UART_MAIN); 
+  uart_config(UART0, UART_ON, UART_D8, UART_PARITY_YES, UART_STOP_ONE, UART_IRQ_RX_NO, UART_IRQ_TX_NO, UART_BAUD_230400);  
+  uart_tx_array(UART0, "\nStart bare-metal software ...\n", 31);
+  __uart_tx_wait_idle(UART0); 
 
   while(1) {
     
