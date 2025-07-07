@@ -32,7 +32,7 @@ export PRJ_PATH TOOLCHAIN HW_SYS HW_DES HW_NUM CC AR CFLAGS ELF2HEX
 
 include ${HAL_PATH}/src/hw/${HW_PATH}/Makefile
 
-all: elf
+bare: elf
 	make hex SW_NAME=${SW_NAME}_${SW_NUM}
 	make elf-lst SW_NAME=${SW_NAME}_${SW_NUM}
 

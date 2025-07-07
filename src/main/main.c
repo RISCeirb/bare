@@ -16,9 +16,9 @@
 #include "main.h"
 
 void main() {  
-  uart_config(UART0, UART_ON, UART_D8, UART_PARITY_YES, UART_STOP_ONE, UART_IRQ_RX_NO, UART_IRQ_TX_NO, UART_BAUD_230400);  
-  uart_tx_array(UART0, "\nStart bare-metal software ...\n", 31);
-  __uart_tx_wait_idle(UART0); 
+  HAL_uart_config(HAL_UART0, HAL_UART_ON, HAL_UART_D8, HAL_UART_PARITY_YES, HAL_UART_STOP_ONE, HAL_UART_IRQ_RX_NO, HAL_UART_IRQ_TX_NO, HAL_UART_BAUD_230400);  
+  HAL_uart_tx_array(HAL_UART0, "\nStart bare-metal software ...\n", 31);
+  __HAL_uart_tx_wait_idle(HAL_UART0); 
 
   while(1) {
     
