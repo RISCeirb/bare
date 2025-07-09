@@ -14,7 +14,7 @@ ELF_PATH = ${PRJ_PATH}/elf/${HW_PATH}
 HEX_PATH = ${PRJ_PATH}/hex/${HW_PATH}
 LST_PATH = ${PRJ_PATH}/lst/${HW_PATH}
 
-HAL_PATH = ../HAL
+HAL_PATH = ${PRJ_PATH}/../HAL
 HAL_INCLUDE += -I${HAL_PATH}/src/hw/${HW_PATH}/
 HAL_INCLUDE += -I${HAL_PATH}/src/
 
@@ -28,7 +28,7 @@ LDFLAGS = -nostartfiles -T ${HAL_PATH}/src/hw/${HW_PATH}/script.ld -L${LIB_PATH}
 LDLIB = -l:HAL.a
 ELF2HEX = ${HERD_SCRIPTS}/elf2hex.py
 
-export PRJ_PATH TOOLCHAIN HW_SYS HW_DES HW_NUM CC AR CFLAGS ELF2HEX
+export PRJ_PATH TOOLCHAIN HW_DES HW_NUM HW_SYS CC AR CFLAGS ELF2HEX
 
 include ${HAL_PATH}/src/hw/${HW_PATH}/Makefile
 
