@@ -41,10 +41,10 @@ HAL: build-dir
 	cp ${HAL_PATH}/lib/${HW_PATH}/HAL.a ${LIB_PATH}
 
 elf: HAL
-	${CC} ${CFLAGS} -c ${HAL_PATH}/src/hw/${HW_PATH}/start.S -o ${OBJ_PATH}/start.o
-	${CC} ${CFLAGS} -c ${HAL_PATH}/src/hw/${HW_PATH}/init.c -o ${OBJ_PATH}/init.o
-	${CC} ${CFLAGS} -c src/main/func.c -o ${OBJ_PATH}/func.o
-	${CC} ${CFLAGS} -c src/main/main.c -o ${OBJ_PATH}/main.o
+	${CC} ${CFLAGS} -D_LANG_S_ -c ${HAL_PATH}/src/hw/${HW_PATH}/start.S -o ${OBJ_PATH}/start.o
+	${CC} ${CFLAGS} -D_LANG_C_ -c ${HAL_PATH}/src/hw/${HW_PATH}/init.c -o ${OBJ_PATH}/init.o
+	${CC} ${CFLAGS} -D_LANG_C_ -c src/main/func.c -o ${OBJ_PATH}/func.o
+	${CC} ${CFLAGS} -D_LANG_C_ -c src/main/main.c -o ${OBJ_PATH}/main.o
 	${LD} ${LDFLAGS} ${OBJ_PATH}/*.o -o ${ELF_PATH}/${SW_NAME}_${SW_NUM}.elf ${LDLIB}
 
 build-dir:
