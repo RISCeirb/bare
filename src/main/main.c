@@ -20,7 +20,104 @@ void main() {
   HAL_uart_tx_array(HAL_UART0, "\nStart bare-metal software ...\n", 31);
   __HAL_uart_tx_wait_idle(HAL_UART0); 
 
-  while(1) {
-    
-  }
+    uint32_t a[4] = {1, 2, 3, 4};
+    uint32_t b[4] = {9, 1, 4, 8};
+    uint32_t add_res[4] = {0, 1, 0, 1};
+    uint32_t sub_res[4] = {1, 0, 1, 0};
+
+    for (int i = 0; i < 4; i++) {
+        char buf[64];
+        int len = snprintf(buf, sizeof(buf),
+            "a[%d]=%u, b[%d]=%u, add=%u, sub=%d\n",
+            i, a[i], i, b[i], add_res[i], sub_res[i]);
+
+        HAL_uart_tx_array(HAL_UART0, buf, len);
+        __HAL_uart_tx_wait_idle(HAL_UART0);
+    }
+
+    HAL_uart_tx_array(HAL_UART0, "Init completed.\n", 17);
+    __HAL_uart_tx_wait_idle(HAL_UART0);
+
+
+    asm volatile(
+        "vsetvli t0, x0, e32, m1\n"
+
+        // Charger adresses avec addi, pas la !
+        "addi t1, %0, 0\n"    // adresse de a → t1
+        "addi t2, %1, 0\n"    // adresse de b → t2
+        "addi t3, %2, 0\n"    // adresse add_res → t3
+        "addi t4, %3, 0\n"    // adresse sub_res → t4
+
+
+        "vle32.v v0, (t1)\n"
+        "vle32.v v1, (t2)\n"
+
+        "vadd.vv v2, v0, v1\n"
+        "vsub.vv v3, v0, v1\n"
+
+        "vse32.v v2, (t3)\n"
+        "vse32.v v3, (t4)\n"
+        :
+        : "r"(a), "r"(b), "r"(add_res), "r"(sub_res)
+        : "memory", "t0", "t1", "t2", "t3", "t4", "v0", "v1", "v2", "v3"
+    );
+
+
+    for (int i = 0; i < 4; i++) {
+        char buf[64];
+        int len = snprintf(buf, sizeof(buf),
+            "a[%d]=%u, b[%d]=%u, add=%u, sub=%d\n",
+            i, a[i], i, b[i], add_res[i], sub_res[i]);
+
+        HAL_uart_tx_array(HAL_UART0, buf, len);
+        __HAL_uart_tx_wait_idle(HAL_UART0);
+    }
+
+    HAL_uart_tx_array(HAL_UART0, "Vector test completed.\n", 23);
+    __HAL_uart_tx_wait_idle(HAL_UART0);
+
+
+    // asm volatile (
+    //     // --- Test 1 : vsetvli ---
+    //     "vsetvli t0, x0, e32, m1\n"      // Configure VLmax, e32, LMUL=1
+    //     // --- Test 2 : vsetivli ---
+    //     "vsetivli t1, 8, e16, m2\n"      // VL=8 immédiat, e16, LMUL=2
+    //     // --- Test 3 : vsetvl ---
+    //     "li t2, 5\n"                     // t2 = VL demandé = 5
+    //     "li t3, 0\n"                     // mul = 1, sew= 8 
+    //     "vsetvl t4, t2, t3\n"       // VL = min(VL demandé, VLmax)
+    //     :
+    //     :
+    //     : "t0", "t1", "t2", "t3", "t4"
+    // );
+
+    /*
+    asm volatile (
+        "vsetivli zero, 4, e32, m1\n"   // Configure contexte vectoriel : VL=4, e32, LMUL=1
+        "vadd.vi v1, v0, 2\n"           // v1 = v0 + 2 (addition immédiate)
+        "vadd.vi v2, v0, 6\n"           // v1 = v0 + 2 (addition immédiate)
+        "addi x0, x0, 0\n"
+        "vsub.vv v3, v2, v1\n"          // v1 = v0 + 2 (addition immédiate)
+        "vsetivli zero, 4, e16, m1\n"   // Configure contexte vectoriel : VL=4, e16, LMUL=1
+        "vadd.vi v1, v0, 3\n"           
+        "vadd.vi v2, v0, 5\n"    
+        "addi x0, x0, 0\n"       
+        "vsub.vv v3, v2, v1\n"          
+        "vsetivli zero, 4, e8, m1\n"   // Configure contexte vectoriel : VL=4, e8, LMUL=1
+        "vadd.vi v1, v0, 7\n"           // v1 = v0 + 2 (addition immédiate)
+        "vadd.vi v2, v0, 8\n"           // v1 = v0 + 2 (addition immédiate)
+        "addi x0, x0, 0\n"
+        "vsub.vv v3, v2, v1\n"          // v1 = v0 + 2 (addition immédiate)
+        :
+        :
+        : "v0", "v1"
+    );*/
+
+    // Envoi des résultats sur UART
+    // for (int i = 0; i < 4; i++) {
+    //     char buf[64];
+    //     sprintf(buf, "ADD[%d] = %d, SUB[%d] = %d\n", i, add_res[i], i, sub_res[i]);
+    //     HAL_uart_tx_array(HAL_UART0, buf, 128);
+    // }
+
 }
