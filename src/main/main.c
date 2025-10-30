@@ -18,10 +18,14 @@
 
 uint8_t a[4] = {5, 6, 7, 8};
 uint8_t b[4] = {4, 3, 2, 1};
-uint8_t add_res[4] = {3, 1, 3, 1};
-uint8_t sub_res[4] = {2, 0, 2, 0};
+uint8_t add_res[4] = {9, 9, 9, 9};
+uint8_t sub_res[4] = {1, 3, 5, 7};
 
 uint32_t main () {
+
+    HAL_uart_config(HAL_UART0, HAL_UART_ON, HAL_UART_D8, HAL_UART_PARITY_YES, HAL_UART_STOP_ONE, HAL_UART_LOOP_NO, HAL_UART_IRQ_RX_NO, HAL_UART_IRQ_TX_NO, HAL_UART_BAUD_230400);  
+    HAL_uart_tx_array(HAL_UART0, "\nStart bare-metal software ...\n", 31);
+    __HAL_uart_tx_wait_idle(HAL_UART0); 
     C_TMASK_INIT(4)
 
     for(int i=0; i<4; i++){
