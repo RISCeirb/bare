@@ -42,10 +42,10 @@ uint32_t main () {
         __HAL_uart_tx_wait_idle(HAL_UART0);
     }
 
-    C_TMASK_UP(1, a[0], add_res[0]);
-    C_TMASK_UP(2, a[1], add_res[1]);
-    C_TMASK_UP(3, a[2], add_res[2]);
-    C_TMASK_UP(4, a[3], add_res[3]);
+    C_TMASK_UP(0, a[0], add_res[0]);
+    C_TMASK_UP(1, a[1], add_res[1]);
+    C_TMASK_UP(2, a[2], add_res[2]);
+    C_TMASK_UP(3, a[3], add_res[3]);
 
     return tmask;
 } 
